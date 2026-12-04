@@ -18,6 +18,7 @@ from early_comparison import run as early_benchmarks
 from extend_row_timings import run as smaller_row_benchmarks
 from kernel_cpp_experiment import run as kernel_benchmarks
 from study_results import export as export_studies
+from extended_native import run as run_extended, summarize as summarize_extended
 
 
 def comparable(value, same_python):
@@ -116,6 +117,7 @@ def main():
     modes=args.add_mutually_exclusive_group()
     modes.add_argument("--tables-only",action="store_true",help="Build all tables from the supplied raw records.")
     modes.add_argument("--counts-only",action="store_true",help="Repeat all experiments except C++ timings.")
+    modes.add_argument("--extended",action="store_true",help="Run only the fresh-process, 20-seed C++17 study.")
     modes.add_argument("--table", type=int, choices=(2, 3, 4, 5),
                        help="Rerun the experiments for one manuscript table and check against the archived records.")
     opt=args.parse_args()
@@ -124,12 +126,21 @@ def main():
     archive=ROOT/"raw"
     result=ROOT/"results"
     result.mkdir(exist_ok=True)
+    if opt.extended:
+        with TemporaryDirectory(dir=result) as tmp:
+            raw=Path(tmp)/"raw"
+            run_extended(raw,False)
+            checked=Path(tmp)/"summary"
+            summarize_extended(raw,checked/"extended_summary.csv")
+            publish_results(raw,checked,result/"extended")
+        return
     if opt.table is not None:
         repeat_table(opt.table, archive, result)
         return
     if opt.tables_only:
         generate(archive,result/"tables_from_archive")
         export_studies(archive,result/"tables_from_archive")
+        summarize_extended(archive,result/"tables_from_archive"/"extended_summary.csv")
         print("Tables, figure data and paired timing summaries written to results/tables_from_archive.")
         return
     include_cpp=not opt.counts_only
@@ -154,6 +165,7 @@ def main():
             cpp_benchmarks(raw/"external_cpp.jsonl")
             smaller_row_benchmarks(raw/"figure_row_timings.jsonl")
             kernel_benchmarks(raw)
+            run_extended(raw,False)
         compare_records(raw,archive,include_cpp)
         extra_logs=["paired_early.jsonl"]+(["kernel_cpp.jsonl","figure_row_timings.jsonl"] if include_cpp else [])
         for file in extra_logs:
@@ -167,6 +179,8 @@ def main():
         tables=stage/"tables"
         generate(raw,tables)
         export_studies(raw,tables)
+        if include_cpp:
+            summarize_extended(raw,tables/"extended_summary.csv")
         target=result/("full" if include_cpp else "counts")
         publish_results(raw, tables, target)
     print(f"PASS. Recomputed logs and tables are in {target.relative_to(ROOT)}.")

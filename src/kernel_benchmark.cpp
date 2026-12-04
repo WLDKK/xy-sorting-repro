@@ -6,6 +6,15 @@
 #include <iostream>
 #include <limits>
 #include <string>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <psapi.h>
+#else
+#include <sys/resource.h>
+#endif
 
 namespace {
 using field::Word;
@@ -177,6 +186,49 @@ void write_list(const std::vector<int>& v){
     for(std::size_t i=0;i<v.size();++i){if(i)std::cout<<',';std::cout<<v[i];}
     std::cout<<']';
 }
+
+std::uint64_t peak_resident_bytes() {
+#ifdef _WIN32
+    PROCESS_MEMORY_COUNTERS counters{};
+    counters.cb = sizeof(counters);
+    if (!K32GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(counters)))
+        throw std::runtime_error("Cannot read peak working set");
+    return counters.PeakWorkingSetSize;
+#else
+    struct rusage usage{};
+    if (getrusage(RUSAGE_SELF, &usage)) throw std::runtime_error("Cannot read maximum RSS");
+#ifdef __APPLE__
+    return usage.ru_maxrss;
+#else
+    return std::uint64_t(usage.ru_maxrss) * 1024;
+#endif
+#endif
+}
+
+void isolated_run(const Axis& x, const Axis& y, const std::string& method, Word seed) {
+    if (method != "tree" && method != "heap" && method != "kernel")
+        throw std::runtime_error("Expected tree, heap, or kernel");
+    Metrics stats;
+    const auto initial_peak = peak_resident_bytes();
+    const auto start = Clock::now();
+    Output answer;
+    if (method == "tree") answer = row_tree(x, y);
+    else if (method == "heap") answer = replace_root_heap(x, y);
+    else answer = tagged_sort(x, y, seed, stats);
+    const auto time_ns = elapsed(start);
+    const auto peak = peak_resident_bytes();
+    const auto support = validate(answer, x, y);
+    std::cout << "{\"method\":\"" << method << "\",\"seed\":" << seed
+              << ",\"time_ns\":" << time_ns << ",\"startup_peak_bytes\":" << initial_peak
+              << ",\"peak_resident_bytes\":" << peak << ",\"output_bytes\":" << answer.size()*sizeof(Item)
+              << ",\"checked\":" << answer.size() << ",\"S\":" << support
+              << ",\"matrix_vector_calls\":" << stats.sparse.products
+              << ",\"fallbacks\":" << stats.fallbacks << ",\"survivors\":";
+    write_list(stats.survivors);
+    std::cout << ",\"fields\":";
+    write_list(stats.used_fields);
+    std::cout << "}\n";
+}
 void pair_case(const Axis& x,const Axis& y,Word seed,bool heap_first,bool record,
                Word forced=0,int max_fields=8,int round_limit=-1){
     Metrics m;
@@ -214,7 +266,9 @@ int main(int argc,char** argv){
         if((y.front()<0 && x.front()<std::numeric_limits<Value>::min()-y.front()) ||
            (y.back()>0 && x.back()>std::numeric_limits<Value>::max()-y.back()))
             throw std::overflow_error("pair sum outside int64");
-        if(argc==6 && std::string(argv[1])=="--case"){
+        if(argc==4 && std::string(argv[1])=="--isolated"){
+            isolated_run(x,y,argv[2],Word(std::stoul(argv[3])));
+        }else if(argc==6 && std::string(argv[1])=="--case"){
             const Word forced=Word(std::stoul(argv[3]));
             const int h=std::stoi(argv[4]),limit=std::stoi(argv[5]);
             if((forced!=0 && forced!=2) || h<1 || h>8 || limit < -1)throw std::runtime_error("invalid controls");
@@ -227,6 +281,6 @@ int main(int argc,char** argv){
                 const int k=block?2-i:i;
                 pair_case(x,y,seeds[k],(k+block)%2==0,true);
             }
-        }else throw std::runtime_error("use no arguments, or --case seed forced_prime fields rounds");
+        }else throw std::runtime_error("use no arguments, --isolated method seed, or --case seed forced_prime fields rounds");
     }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }
