@@ -1,0 +1,43 @@
+{
+  "n": 64,
+  "L": 16384,
+  "solver_seed": 55,
+  "S": 251,
+  "checked": 4096,
+  "target_cells": [
+    [
+      0,
+      63
+    ],
+    [
+      63,
+      62
+    ]
+  ],
+  "rounds": [
+    {
+      "before": 4096,
+      "after": 252,
+      "draws": 768,
+      "distinct_equations": 709,
+      "target_draws": 0,
+      "status": "accepted"
+    },
+    {
+      "before": 252,
+      "after": 251,
+      "draws": 768,
+      "distinct_equations": 1,
+      "target_draws": 4,
+      "status": "accepted"
+    },
+    {
+      "before": 251,
+      "after": 251,
+      "draws": 768,
+      "distinct_equations": 0,
+      "target_draws": 0,
+      "status": "accepted"
+    }
+  ]
+}

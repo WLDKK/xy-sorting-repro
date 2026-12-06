@@ -40,13 +40,13 @@ def new_cases(raw):
                                     sizes=[a[3] for a in h],ok=True))+'\n')
 
 
-def shared_batch(raw):
+def shared_batch(raw, seed=55):
     n=112
     x,y=regular_blocks(n,8,2013)
     active=list(range(n*n))
     val=[a+b for a in x for b in y]
     ref=oracle(x,y)
-    rng=Random(55)
+    rng=Random(seed)
     c=Counter()
     draws=[]
     rows,obs,_=sample_rows(x,y,val,active,bytearray([1])*len(active),6*n,rng,c,draws)
@@ -79,6 +79,7 @@ def shared_batch(raw):
                            mv=stats['matrix_vector_calls'],tests=stats['real_bucket_tests'],fallback=stats['fallbacks'],checked=len(out),
                            rational_rank=rank,root_differences=sum(parents[e]!=implied[e] for e in active)))
     dump(raw,'E02.json',result)
+    return result
 
 
 def baselines(x,y,ref):

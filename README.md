@@ -1,6 +1,6 @@
 # 小和集 X+Y 全输出排序的复现实验
 
-本仓库对应《比较加法模型下小和集 X+Y 的全输出排序算法》。两种算法都输出全部三元组 `(X[i] + Y[j], i, j)`，和值相等时按原下标对排序。仓库收录 C++17 与 CPython 实现、固定种子、原始计时和操作计数，以及表 2–5 和图 2–3 的生成程序。
+本仓库对应《比较加法模型下小和集 X+Y 的全输出排序算法》。两种算法都输出全部三元组 `(X[i] + Y[j], i, j)`，和值相等时按原下标对排序。v1.2.0 收录 C++17 与 CPython 实现、固定种子、原始计时和操作计数，以及终稿表 2–5 和图 2–3 的生成程序。[本版压缩包与英文矢量原图](https://github.com/WLDKK/xy-sorting-repro/releases/tag/v1.2.0)
 
 Reproducibility materials for *Full-output sorting of X+Y with small support in the comparison-addition model*. Run `python run.py --tables-only` to reconstruct the published values from the original logs. Run `python run.py --table 3` to regenerate and check the common-sample experiment, including the exact rational reference.
 
@@ -28,7 +28,7 @@ python src/benchmarks.py --smoke
 python src/kernel_cpp_experiment.py --raw results/cpp-smoke --smoke-only
 ```
 
-完整重跑使用 `python run.py`，包括每轴 4096 项的四轮 CPython 计时、早停对照和 C++ 配对实验。输出位于 `results/full/`。`python run.py --counts-only` 运行其中的 Python 部分，输出位于 `results/counts/`。4096 项输入的一次全输出含 16777216 个三元组，归档 CPython 测量的峰值工作集约为 4.41 GiB。
+完整重跑使用 `python run.py`，包括每轴 4096 项的四轮 CPython 计时、早停对照、C++ 配对实验和下文的三个新增核对。输出位于 `results/full/`。`python run.py --counts-only` 运行其中的 Python 部分，输出位于 `results/counts/`。4096 项输入的一次全输出含 16777216 个三元组，归档 CPython 测量的峰值工作集约为 4.41 GiB。
 
 ## 表 3 的共同样本
 
@@ -38,7 +38,9 @@ python src/kernel_cpp_experiment.py --raw results/cpp-smoke --smoke-only
 
 ## 图 2、图 3 和阶段计时
 
-绘图使用 Matplotlib。两张图都可从归档日志重绘为 PDF 和 SVG。
+绘图使用 Matplotlib。两张图都可从归档日志重绘为 PDF 和 SVG。《中国科学：信息科学》版将图 2 的横轴展开，使两幅实验图能够按同一宽度排印，坐标刻度沿用相同字号。
+
+本版采用 Paul Tol 的 Muted 定性色卡。图 2、图 3 的既有原始计时沿用 v1.1.0。图 2 与图 3(a) 均以深绿三角表示双尺度输入。图 3(a) 的实线实心标记表示 T，虚线空心标记表示 D。图 3(b) 对每个规模分别列出 CPython 与 C++17 的百分比分布，在条形右侧列出排序与写出、其余两项的小比例。[Paul Tol 色卡](https://sronpersonalpages.nl/~pault/)
 
 ```sh
 python -m pip install matplotlib==3.11.2
@@ -46,11 +48,11 @@ python src/plot_figures.py --raw raw --out results/figures_en --lang en
 python src/plot_figures.py --raw raw --out results/figures_zh --lang zh
 ```
 
-中文图需要宋体或思源宋体等脚本支持的中文衬线字体。稿内英文版对应 `results/figures_en/figure2.pdf` 与 `figure3.pdf`。数值另见 `results/tables_from_archive/figure_data.json`。
+中文图需要宋体或思源宋体等脚本支持的中文衬线字体。稿内英文版对应 `results/figures_en/figure2.pdf` 与 `figure3.pdf`。仓库的 `figures/` 保留了终稿使用的两份英文矢量 PDF，可与生成文件直接对照。精确数值见 `results/tables_from_archive/figure_data.json`。
 
 - **图 2 和表 2(b)** 使用同输入、同输出的单线程 C++ 对照。图 2 的 512、1024 项记录见 `figure_row_timings.jsonl`，2048、4096 项记录见 `external_cpp.jsonl`。每种方法先预热一次，再将三种方法的六种执行顺序各运行两遍。加速比为优化堆归并与平衡行归并各自十二次用时的中位数之比，按未取整的纳秒值计算。编译选项为 `-O2 -std=c++17 -DNDEBUG`。堆归并按 Bernstein 的方法直接替换堆顶后下滤，比较键包含原下标。[Bernstein 论文](https://cr.yp.to/papers/sortedsums-19990928-retypeset20220327.pdf)
 - **图 3(a)** 使用 `E03.json` 中种子 55 的 T、D 轨迹，第 0 轮是初始代表数。T 只做核指纹分组，D 合并扫描到的等值类，B 合用两者，E 在 B 的基础上允许早停。表 4 的星号表示三个种子均在首轮达到实际支撑且稀疏乘总数相同。
-- **图 3(b)** 使用 CPython 计时。`scales256_phases.jsonl` 保存 256 项的九次运行，各阶段用时之和除以端到端总用时之和。`large_phases.jsonl` 保存 2048、4096 项的测量，图中 4096 项使用种子 55 的一次完整四轮运行。四个计时区间之外的时间计入 Other。
+- **图 3(b)** 在每轴 256 和 4096 项的固定双尺度输入上并列两种实现。CPython 数据来自 `scales256_phases.jsonl`（256 项，三个种子各三次）和 `large_phases.jsonl`（4096 项，种子 55 的一次完整四轮运行）。C++17 使用 `kernel_cpp.jsonl` 相应规模的六次核指纹原型计时，三个种子各测两次。每条堆叠柱的分母是该实现、该规模的端到端总用时之和，分子是同组的阶段用时之和。核采样包括抽素数和求核向量，分组包括指纹计算、基数分组和和值核验，四段以外的时间归入 Other。C++17 的收尾包括最终父指针压缩，CPython 将这一步归入 Other。四行的精确占比见 `results/tables_from_archive/figure_data.json` 的 `phase_shares`。
 - **第 5.3 节 C++17 实验** 使用 `kernel_cpp.jsonl` 的 24 条记录，在 256、512、1024、4096 四档各测六对。编译器另加 `-DPAIR_SUM_NO_MAIN` 以链接共用的输出类型和堆实现。计时覆盖将全部三元组写入内存，输入生成与结果核验在计时区间外。原型与堆归并的中位用时比分别为 10.3、9.3、8.7、8.3，汇总在 `kernel_cpp.csv`。4096 项的阶段占比按六次原型运行合计，抽素数与求核向量占 55.9%，指纹分组与核验占 21.8%，见证抽样占 15.5%，收尾占 4.9%，其余约 2% 包括初始化和活动集维护。
 - **早停对照** 见 `paired_early.jsonl` 和生成的 `paired_early.csv`。B 与 E 在相同输入和种子上配对。512、1024 项各用三个种子，4096 项有一对。先按种子计算 `100 × (1 − E用时/B用时)`，再取中位数。
 
@@ -63,13 +65,13 @@ python src/kernel_cpp_experiment.py --raw results/kernel_cpp
 
 ## 输入、种子和输出核验
 
-表 2(b) 及扩展双尺度输入的数据种子均为 9369。linear 在每轴从整数区间 `[0, 2n)` 无放回抽取 n 个坐标。outliers 从相同种子的 linear 输入出发，每轴替换 `floor(n / floor(log2 n))` 个坐标（测试的 n 为 2 的幂）。distinct 取 `X[i]=i`、`Y[j]=nj`。
+表 2(b) 及扩展双尺度输入的数据种子均为 9369。linear 在每轴从整数区间 `[0, 2n)` 无放回抽取 n 个坐标。outliers 使用同一组 linear 输入，随机选取每轴的 k = floor(n / log₂ n) 个位置（n 为 2 的幂）。两轴的替换值分别是 4nt 和 4n(k+1)t，1 ≤ t ≤ k，排序后均位于高端。distinct 取 `X[i]=i`、`Y[j]=nj`。
 
 scales 的每个数组从低段 `[0,a)` 和高段 `[8b,9b)` 各抽取 n/2 个整数。CPython 3.13.15 的 `random.Random(9369)` 依次抽取 X 低段、X 高段、Y 低段、Y 高段。n 为 256、512、1024、2048、4096 时，`(a,b)` 分别为 (384,4224)、(1024,16384)、(2048,45056)、(5120,163840)、(12288,552960)。表 4 的 blocks、scales 常规输入和 C++ 固定轮数配对使用种子 55、1729、20261128。C++ 配对实测的四档输入在种子 55 下的稀疏矩阵向量乘次数是 1531、3067、6139、24571。4096 项、种子 1729 首轮使用两个素域，全程 49142 次稀疏乘。
 
 小规模及表 3、表 4 的带标输出逐项与独立排序结果核对。大规模计时逐项核对下标与和值、严格次序和总数。表 5 包含八种同值多根排列、863 组独立交叉用例（其中 12 组强制模 2 指纹碰撞），另有 2049 组固定轮数有理数输入。完整环境记录见 `raw/environment.json`，各配对计时记录也包含输入哈希、求解种子及核对数目。
 
-## 例 1、随机种子与进程峰值工作集（v1.1.0）
+## 例 1 原构造、随机种子与进程峰值工作集
 
 例 1 固定 X[i] = i、Y[j] = isqrt(n) × j。双尺度输入沿用原文数组和输入种子 9369。下列七组各使用同一组预先确定的 20 个不同伪随机求解种子。每次测量均单独启动单线程进程，每组先用额外的种子预热，再按固定的随机次序交错测量。所有运行均核对全部 n² 个三元组的下标、和值、严格次序和总数。
 
@@ -91,7 +93,7 @@ scales 的每个数组从低段 `[0,a)` 和高段 `[8b,9b)` 各抽取 n/2 个整
 | 1024 | 0.05202 | 0.04996 | 0.34296 | 6.9405 |
 | 4096 | 1.23892 | 0.95858 | 7.08665 | 7.9697 |
 
-在 n=4096 的例 1 上，行归并、堆归并、核指纹的进程峰值工作集中位数依次为 583.0、260.5、597.8 MiB；双尺度上依次为 578.7、260.5、602.7 MiB。
+在 n=4096 的例 1 原构造上，行归并、堆归并、核指纹的进程峰值工作集中位数依次为 583.0、260.5、597.8 MiB。分别减去 256 MiB 完整输出数组容量，差值为 327.0、4.5、341.8 MiB。进程峰值含运行时内存，且峰值出现时输出未必已全部驻留，这三个差值不能作为辅助空间峰值的测量。双尺度输入上的三项进程峰值依次为 578.7、260.5、602.7 MiB。
 
 分位数按线性插值计算（Python statistics.quantiles 的 inclusive 规则）。首轮和所有轮次的素域数分别记录。完整 CSV 同时列出三种方法的用时与峰值工作集。Windows 的 PeakWorkingSetSize 在算法返回、核验开始前读取，单位为 MiB（2²⁰ 字节），包括输入、完整输出与进程运行时。4096² 个 16 字节三元组的输出数组恰为 256 MiB。计时覆盖算法和输出写入。原稿六次配对计时与本次独立进程测量分别汇报。
 
@@ -101,6 +103,20 @@ python run.py --extended
 ```
 
 第一条从原始记录重建表格及扩展统计。第二条在新进程中重跑扩展实验，结果写入 results/extended。20 个种子、编译器和输入摘要见 raw/extended_native_manifest.json，360 条逐次记录见 raw/extended_native.jsonl，例 1 的逐层记录数见 raw/extended_example_levels.json。
+
+## 选轴、半预算抽样与第二轮合并
+
+单独重跑本版新增实验使用以下命令。生成的记录以文件名与 `raw/` 中的归档对应，`extra_summary.json` 汇总百分比和逐轮代表数。
+
+```sh
+python src/extra_cases.py --out results/extra/raw
+```
+
+- `axis_levels.json` 使用基准程序的 `--levels` 统计归并输入记录数。例 1 原构造在 n=256、1024、4096 时分别按两轴分行，转置后的层记录数还逐层比对区间并集的闭式。4096 项时两个方向的平均读取量为 7.97 和 2.16 条/输出项。对称构造取 m=16、64、256、1024，n=2m，两轴都是低段 0,…,m−1 与高段 4m²+√m j（0 ≤ j < m）的并。脚本核对支撑 5m−2+√m(m−1)，并检验前 log₂√m 个归并层的记录数下界。小规模另以稳定秩桶恢复转置结果的原下标次序。
+- `half_budget_seeds.jsonl` 固定 blocks 输入（数据种子 2013）和 672 对预算，求解种子从 0 至 19。每次重用表 3 的同样本处理与有理数参照，并核对全部 12544 个三元组。分母为 12544−6648=5896，20 次核指纹冗余消去比例的最小值、中位数和最大值依次为 95.88%、98.79%、100.00%。论文表 3 本身仍取种子 55。
+- `rare_rounds.json` 记录 n=64、L=4n² 的示例。两轴均以 0,…,62 开头，末项分别是 L 和 L+62。两个混合区间只在 L+62 重叠，对应 (0,63) 与 (63,62)。使用标准策略 T、每轮 768 对、种子 55，活动代表数依次为 4096、252、251、251。该跨区间等式在各轮的直接训练抽样中分别出现 0、4、0 次，输出与独立排序逐项相同。
+
+`python run.py --tables-only` 从归档生成 `results/tables_from_archive/extra_summary.json`。只想复算两个 Python 例子时，可在独立命令末尾加 `--python-only`。
 
 ## 脚注反例
 

@@ -19,6 +19,7 @@ from extend_row_timings import run as smaller_row_benchmarks
 from kernel_cpp_experiment import run as kernel_benchmarks
 from study_results import export as export_studies
 from extended_native import run as run_extended, summarize as summarize_extended
+from extra_cases import run as run_extra_cases, summarize as summarize_extra
 
 
 def comparable(value, same_python):
@@ -141,6 +142,7 @@ def main():
         generate(archive,result/"tables_from_archive")
         export_studies(archive,result/"tables_from_archive")
         summarize_extended(archive,result/"tables_from_archive"/"extended_summary.csv")
+        summarize_extra(archive,result/"tables_from_archive"/"extra_summary.json")
         print("Tables, figure data and paired timing summaries written to results/tables_from_archive.")
         return
     include_cpp=not opt.counts_only
@@ -166,6 +168,12 @@ def main():
             smaller_row_benchmarks(raw/"figure_row_timings.jsonl")
             kernel_benchmarks(raw)
             run_extended(raw,False)
+        print("Checking half-budget samples, the rare equality, and merge direction...", flush=True)
+        run_extra_cases(raw, include_cpp=include_cpp)
+        extra_counts = ["half_budget_seeds.jsonl", "rare_rounds.json"]
+        if include_cpp:
+            extra_counts.append("axis_levels.json")
+        compare_count_logs(raw, archive, extra_counts)
         compare_records(raw,archive,include_cpp)
         extra_logs=["paired_early.jsonl"]+(["kernel_cpp.jsonl","figure_row_timings.jsonl"] if include_cpp else [])
         for file in extra_logs:
@@ -179,6 +187,7 @@ def main():
         tables=stage/"tables"
         generate(raw,tables)
         export_studies(raw,tables)
+        summarize_extra(raw,tables/"extra_summary.json")
         if include_cpp:
             summarize_extended(raw,tables/"extended_summary.csv")
         target=result/("full" if include_cpp else "counts")

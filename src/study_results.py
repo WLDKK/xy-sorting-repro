@@ -6,6 +6,18 @@ from statistics import median
 from tables import phase_summary,read_json,read_lines
 from scaling import PHASE_KEYS
 
+CPP_PHASES = ("sampling_ns", "field_ns", "grouping_ns", "finish_ns")
+
+
+def cpp_phase_percent(runs):
+    """Pool nanoseconds before dividing by the prototype's total time at each size."""
+    total = sum(row["kernel_ns"] for row in runs)
+    parts = {key: sum(row[key] for row in runs) for key in CPP_PHASES}
+    assert total > 0 and all(sum(row[k] for k in CPP_PHASES) <= row["kernel_ns"] for row in runs)
+    parts["other_ns"] = total - sum(parts.values())
+    return {key: 100 * value / total for key, value in parts.items()}
+
+
 def plot_data(raw):
     raw=Path(raw)
     runs=read_json(raw/"E03.json")
@@ -17,8 +29,17 @@ def plot_data(raw):
     large,=[r for r in read_lines(raw/"large_phases.jsonl") if r["n"]==4096 and r["method"]=="kernel"]
     total=large["total_ns"];parts={k:large["counts"][k] for k in PHASE_KEYS}
     parts["other_ns"]=total-sum(parts.values())
-    phases=[dict(n=256,runs=small["runs"],percent=small["pooled_percent"]),
-            dict(n=4096,runs=1,percent={k:100*v/total for k,v in parts.items()})]
+    phases=[dict(implementation="CPython",n=256,runs=small["runs"],percent=small["pooled_percent"]),
+            dict(implementation="CPython",n=4096,runs=1,percent={k:100*v/total for k,v in parts.items()})]
+    if (raw/"kernel_cpp.jsonl").is_file():
+        measurements=read_lines(raw/"kernel_cpp.jsonl")
+        for size in (256,4096):
+            runs=[row for row in measurements if row["n"]==size]
+            assert len(runs)==6 and len({row["input_sha256"] for row in runs})==1
+            assert {row["seed"] for row in runs}=={55,1729,20261128}
+            percentages=cpp_phase_percent(runs)
+            percent={key:percentages[cpp] for key,cpp in zip((*PHASE_KEYS,"other_ns"),(*CPP_PHASES,"other_ns"))}
+            phases.append(dict(implementation="C++17",n=size,runs=len(runs),percent=percent))
     for r in phases:assert min(r["percent"].values())>=0 and abs(sum(r["percent"].values())-100)<1.e-8
     points=[]
     if (raw/"figure_row_timings.jsonl").is_file() and (raw/"external_cpp.jsonl").is_file():
@@ -75,12 +96,11 @@ def native_times(raw):
                 assert py["input_sha256"]==r["input_sha256"] and [h[3] for h in py["rounds"]]==r["survivors"]
                 assert py["counts"]["matrix_vector_calls"]==r["matrix_vector_calls"]
         t=median(r["kernel_ns"] for r in rs);h=median(r["heap_ns"] for r in rs)
-        total=sum(r["kernel_ns"] for r in rs)
-        phase_percent={k.removesuffix("_ns")+"_percent":100*sum(r[k] for r in rs)/total
-                       for k in ("sampling_ns","field_ns","grouping_ns","finish_ns")}
+        pooled=cpp_phase_percent(rs)
+        phase_percent={key.removesuffix("_ns")+"_percent":pooled[key] for key in CPP_PHASES}
         result.append(dict(n=n,pairs=len(rs),kernel_ms=t/1.e6,heap_ms=h/1.e6,kernel_over_heap=t/h,
             S=rs[0]["S"],min_kernel_ms=min(r["kernel_ns"] for r in rs)/1.e6,max_kernel_ms=max(r["kernel_ns"] for r in rs)/1.e6,
-            **phase_percent,other_percent=100-sum(phase_percent.values())))
+            **phase_percent,other_percent=pooled["other_ns"]))
     assert len(logs)==24
     return result
 
