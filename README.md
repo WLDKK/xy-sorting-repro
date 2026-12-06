@@ -1,6 +1,6 @@
 # 小和集 X+Y 全输出排序的复现实验
 
-本仓库对应《比较加法模型下小和集 X+Y 的全输出排序算法》。两种算法都输出全部三元组 `(X[i] + Y[j], i, j)`，和值相等时按原下标对排序。v1.2.1 收录 C++17 与 CPython 实现、固定种子、原始计时和操作计数，以及终稿表 2–5 和图 2–3 的生成程序。[本版压缩包与英文矢量原图](https://github.com/WLDKK/xy-sorting-repro/releases/tag/v1.2.1)
+本仓库对应《比较加法模型下小和集 X+Y 的全输出排序算法》。两种算法都输出全部三元组 `(X[i] + Y[j], i, j)`，和值相等时按原下标对排序。v1.3.0 收录 C++17 与 CPython 实现、固定种子、原始计时和操作计数，以及终稿表 2–5 和图 2–3 的生成程序。[本版压缩包与英文矢量原图](https://github.com/WLDKK/xy-sorting-repro/releases/tag/v1.3.0)
 
 Reproducibility materials for *Full-output sorting of X+Y with small support in the comparison-addition model*. Run `python run.py --tables-only` to reconstruct the published values from the original logs. Run `python run.py --table 3` to regenerate and check the common-sample experiment, including the exact rational reference.
 
@@ -12,14 +12,14 @@ Reproducibility materials for *Full-output sorting of X+Y with small support in 
 python run.py --tables-only
 ```
 
-结果写入 `results/tables_from_archive/`。此命令从 `raw/` 中的原始记录重建全部表体、两图的数据、C++ 分阶段占比与早停对照。表 1 是相关工作的理论比较。重新测得的时间会随硬件、编译器和系统负载变化。表 2–5 的输出位置、单独重跑命令如下。
+结果写入 `results/tables_from_archive/`。此命令从原始记录重建全部表体、两图的数据、C++ 分阶段占比、早停对照及新旧核实现的配对汇总。表 1 是相关工作的理论比较。重新测得的时间会随硬件、编译器和系统负载变化。表 2–5 的输出位置、单独重跑命令如下。
 
 | 稿件 | 独立重新运行并核对 | 归档输入（位于 `raw/`） | 表体文件 |
 | --- | --- | --- | --- |
 | 表 2(a)、(b) | `python run.py --table 2` | `E03.json`、`external_cpp.jsonl`，分层读取量另见 `row_levels.jsonl` | `baselines.tex`、`timings.tex` |
 | 表 3 | `python run.py --table 3` | `E02-batch.json`、`E02.json` | `batch.tex` |
 | 表 4(a)、(b) | `python run.py --table 4` | `E03.json`、`large_kernel.jsonl` | `paths.tex`、`costs.tex` |
-| 表 5 | `python run.py --table 5` | `tie_orders.json`、`cross_checks.jsonl`、`E01.jsonl` | `checks_cn.tex`、`checks_en.tex` |
+| 表 5 | `python run.py --table 5` | `tie_orders.json`、`cross_checks.jsonl`、`mod2_rounds.jsonl`、`E01.jsonl` | `checks_cn.tex`、`checks_en.tex` |
 
 逐表命令将重测记录写入 `results/table-编号/raw/`，核对成功后将表体写入同目录的 `tables/`。表 2 同时运行 Python 计数与 C++ 计时，其余三张表只需 CPython。可先用以下两条命令编译两个 C++ 基准并核对小规模输出。
 
@@ -28,7 +28,7 @@ python src/benchmarks.py --smoke
 python src/kernel_cpp_experiment.py --raw results/cpp-smoke --smoke-only
 ```
 
-完整重跑使用 `python run.py`，包括每轴 4096 项的四轮 CPython 计时、早停对照、C++ 配对实验和下文的三个新增核对。输出位于 `results/full/`。`python run.py --counts-only` 运行其中的 Python 部分，输出位于 `results/counts/`。4096 项输入的一次全输出含 16777216 个三元组，归档 CPython 测量的峰值工作集约为 4.41 GiB。
+完整重跑使用 `python run.py`，包括每轴 4096 项的四轮 CPython 计时、早停对照、C++ 配对实验和下文的三个新增核对。输出位于 `results/full/`。`python run.py --counts-only` 运行其中的 Python 部分，输出位于 `results/counts/`。新旧核实现的配对实验也可用 `python comparison/compare.py --out results/kernel_ab` 单独重测。4096 项输入的一次全输出含 16777216 个三元组，归档 CPython 测量的峰值工作集约为 4.41 GiB。
 
 ## 表 3 的共同样本
 
@@ -40,7 +40,7 @@ python src/kernel_cpp_experiment.py --raw results/cpp-smoke --smoke-only
 
 绘图使用 Matplotlib。两张图都可从归档日志重绘为 PDF 和 SVG。《中国科学：信息科学》版将图 2 的横轴展开，使两幅实验图能够按同一宽度排印，坐标刻度沿用相同字号。
 
-本版采用 Paul Tol 的 Muted 定性色卡。图 2、图 3 的既有原始计时沿用 v1.1.0。图 2 与图 3(a) 均以深绿三角表示双尺度输入。图 3(a) 的实线实心标记表示 T，虚线空心标记表示 D。图 3(b) 对每个规模分别列出 CPython 与 C++17 的百分比分布，在条形右侧列出排序与写出、其余两项的小比例。[Paul Tol 色卡](https://sronpersonalpages.nl/~pault/)
+本版采用 Paul Tol 的 Muted 定性色卡。图 2、图 3(a) 及图 3(b) 的 CPython 数据沿用此前归档，图 3(b) 的 C++17 两行使用 v1.3.0 优化原型的顺序平衡计时。图 2 与图 3(a) 均以深绿三角表示双尺度输入。图 3(a) 的实线实心标记表示 T，虚线空心标记表示 D。图 3(b) 对每个规模分别列出 CPython 与 C++17 的百分比分布，在条形右侧列出排序与写出、其余两项的小比例。[Paul Tol 色卡](https://sronpersonalpages.nl/~pault/)
 
 ```sh
 python -m pip install matplotlib==3.11.2
@@ -53,11 +53,11 @@ python src/plot_figures.py --raw raw --out results/figures_zh --lang zh
 - **表 2(a)** 的读取数仅累计实际发生的归并。落单的行块直接移交至下一层，无须读取其记录。
 - **图 2 和表 2(b)** 使用同输入、同输出的单线程 C++ 对照。图 2 的 512、1024 项记录见 `figure_row_timings.jsonl`，2048、4096 项记录见 `external_cpp.jsonl`。每种方法先预热一次，再将三种方法的六种执行顺序各运行两遍。加速比为优化堆归并与平衡行归并各自十二次用时的中位数之比，按未取整的纳秒值计算。编译选项为 `-O2 -std=c++17 -DNDEBUG`。堆归并按 Bernstein 的方法直接替换堆顶后下滤，比较键包含原下标。[Bernstein 论文](https://cr.yp.to/papers/sortedsums-19990928-retypeset20220327.pdf)
 - **图 3(a)** 使用 `E03.json` 中种子 55 的 T、D 轨迹，第 0 轮是初始代表数。T 只做核指纹分组，D 合并扫描到的等值类，B 合用两者，E 在 B 的基础上允许早停。表 4 的星号表示三个种子均在首轮达到实际支撑且稀疏乘总数相同。
-- **图 3(b)** 在每轴 256 和 4096 项的固定双尺度输入上并列两种实现。CPython 数据来自 `scales256_phases.jsonl`（256 项，三个种子各三次）和 `large_phases.jsonl`（4096 项，种子 55 的一次完整四轮运行）。C++17 使用 `kernel_cpp.jsonl` 相应规模的六次核指纹原型计时，三个种子各测两次。每条堆叠柱的分母是该实现、该规模的端到端总用时之和，分子是同组的阶段用时之和。核采样包括抽素数和求核向量，分组包括指纹计算、基数分组和和值核验，四段以外的时间归入 Other。C++17 的收尾包括最终父指针压缩，CPython 将这一步归入 Other。四行的精确占比见 `results/tables_from_archive/figure_data.json` 的 `phase_shares`。
-- **第 5.3 节 C++17 实验** 使用 `kernel_cpp.jsonl` 的 24 条记录，在 256、512、1024、4096 四档各测六对。编译器另加 `-DPAIR_SUM_NO_MAIN` 以链接共用的输出类型和堆实现。计时覆盖将全部三元组写入内存，输入生成与结果核验在计时区间外。原型与堆归并的中位用时比分别为 10.3、9.3、8.7、8.3，汇总在 `kernel_cpp.csv`。4096 项的阶段占比按六次原型运行合计，抽素数与求核向量占 55.9%，指纹分组与核验占 21.8%，见证抽样占 15.5%，收尾占 4.9%，其余约 2% 包括初始化和活动集维护。
+- **图 3(b)** 在每轴 256 和 4096 项的固定双尺度输入上并列两种实现。CPython 数据来自 `scales256_phases.jsonl`（256 项，三个种子各三次）和 `large_phases.jsonl`（4096 项，种子 55 的一次完整四轮运行）。优化 C++17 原型使用 `kernel_cpp.jsonl` 相应规模的六次计时，三个种子各测两次。每条堆叠柱的分母是该实现、该规模的端到端总用时之和，分子是同组的阶段用时之和。核采样包括抽素数和求核向量，分组包括指纹计算、基数分组和和值核验，四段以外的时间归入 Other。C++17 的收尾包括最终父指针压缩，CPython 将这一步归入 Other。四行的精确占比见 `results/tables_from_archive/figure_data.json` 的 `phase_shares`。
+- **第 5.3 节 C++17 实验** 使用 `kernel_cpp.jsonl` 的 24 条记录，在 256、512、1024、4096 四档各测六对。编译器另加 `-DPAIR_SUM_NO_MAIN` 以链接共用的输出类型和堆实现。计时覆盖将全部三元组写入内存，输入生成与结果核验在计时区间外。每个种子各测一次原型先、一次堆先。原型与堆归并各自六次中位用时之比依次为 7.99、7.18、6.76、7.53，汇总在 `kernel_cpp.csv`。4096 项时中位用时为 6.2674 s 和 0.8324 s。按六次未舍入用时合计，抽素数与求核向量占 47.5%，指纹分组与核验占 27.0%，见证抽样占 17.2%，收尾占 5.7%，其余占 2.5%（分别舍入后共 99.9%）。`raw/kernel_cpp_runs.jsonl` 原样保留顺序平衡复测的 24 条逐次记录，`raw/kernel_cpp.jsonl` 为同一批记录附上输入族与运行环境，沿用原版表图读取格式。源码摘要和计时口径见 `raw/kernel_cpp_environment.json`。
 - **早停对照** 见 `paired_early.jsonl` 和生成的 `paired_early.csv`。B 与 E 在相同输入和种子上配对。512、1024 项各用三个种子，4096 项有一对。先按种子计算 `100 × (1 − E用时/B用时)`，再取中位数。
 
-C++ 两个程序均要求输入轴非空、有序且所有坐标及成对和可用有符号 64 位整数表示。读入后先以 GCC/Clang 的 `__int128` 计算最小和与最大和，超出范围即报错退出。历史计时和源文件哈希保留自原测量版本。v1.2.1 合并了两个入口原有的溢出检查，计时区间内的算法与原测量相同。
+C++ 两个程序均要求输入轴非空、有序且所有坐标及成对和可用有符号 64 位整数表示。读入后先以 GCC/Clang 的 `__int128` 计算最小和与最大和，超出范围即报错退出。表 2–5、图 2、图 3(a)、CPython 计时、例 1 的 20 种子实验与进程峰值工作集沿用 v1.2.1 归档记录。复跑 20 种子和内存对照时，驱动使用原测量清单指定的四份 C++ 源码。正文的算法 2 与堆归并计时使用优化版；v1.2.1 与 v1.3.0 直接配对的另外 24 对测量、原始纳秒记录和两版代码的差异见[新旧核实现对照](comparison/README.md)。
 
 以下是重测两个独立对照的入口。
 
@@ -98,7 +98,7 @@ scales 的每个数组从低段 `[0,a)` 和高段 `[8b,9b)` 各抽取 n/2 个整
 
 在 n=4096 的例 1 原构造上，行归并、堆归并、核指纹的进程峰值工作集中位数依次为 583.0、260.5、597.8 MiB。分别减去 256 MiB 完整输出数组容量，差值为 327.0、4.5、341.8 MiB。进程峰值含运行时内存，且峰值出现时输出未必已全部驻留，这三个差值不能作为辅助空间峰值的测量。双尺度输入上的三项进程峰值依次为 578.7、260.5、602.7 MiB。
 
-分位数按线性插值计算（Python statistics.quantiles 的 inclusive 规则）。首轮和所有轮次的素域数分别记录。完整 CSV 同时列出三种方法的用时与峰值工作集。Windows 的 PeakWorkingSetSize 在算法返回、核验开始前读取，单位为 MiB（2²⁰ 字节），包括输入、完整输出与进程运行时。4096² 个 16 字节三元组的输出数组恰为 256 MiB。计时覆盖算法和输出写入。原稿六次配对计时与本次独立进程测量分别汇报。
+分位数按线性插值计算（Python statistics.quantiles 的 inclusive 规则）。首轮和所有轮次的素域数分别记录。完整 CSV 同时列出三种方法的用时与峰值工作集。Windows 的 PeakWorkingSetSize 在算法返回、核验开始前读取，单位为 MiB（2²⁰ 字节），包括输入、完整输出与进程运行时。4096² 个 16 字节三元组的输出数组恰为 256 MiB。计时覆盖算法和输出写入。这些独立进程测量以原版核实现完成，与正文的新版四档配对计时分别汇报。
 
 ```sh
 python run.py --tables-only
@@ -109,7 +109,7 @@ python run.py --extended
 
 ## 选轴、半预算抽样与第二轮合并
 
-单独重跑本版新增实验使用以下命令。生成的记录以文件名与 `raw/` 中的归档对应，`extra_summary.json` 汇总百分比和逐轮代表数。
+单独重跑选轴、半预算抽样与稀有等式实验使用以下命令。生成的记录以文件名与 `raw/` 中的归档对应，`extra_summary.json` 汇总百分比和逐轮代表数。
 
 ```sh
 python src/extra_cases.py --out results/extra/raw

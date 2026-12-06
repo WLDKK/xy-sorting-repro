@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <limits>
 #include <numeric>
 #include <stdexcept>
 #include <vector>
@@ -85,6 +86,23 @@ inline Word reduced(std::int64_t x,Word p) {
     return Word(r<0 ? r+p : r);
 }
 inline Word product(Word a,Word b,Word p) {return Word(Wide(a)*b%p);}
+
+// Repeated reduction by the same positive modulus. The reciprocal rounded
+// down makes the estimated quotient exact or one below the true quotient.
+class UnsignedRemainder {
+    Word modulus;
+    Wide reciprocal;
+public:
+    explicit UnsignedRemainder(Word p)
+        : modulus(p), reciprocal(std::numeric_limits<Wide>::max()/p) {}
+
+    Word operator()(Wide value) const {
+        const Wide quotient=Wide((static_cast<unsigned __int128>(value)*reciprocal)>>64);
+        const Wide remainder=value-quotient*modulus;
+        return Word(remainder>=modulus ? remainder-modulus : remainder);
+    }
+};
+
 inline Word inverse(Word a,Word p) {
     std::int64_t r=p,s=a,x=0,y=1;
     while(s) {
@@ -136,16 +154,32 @@ inline Vector kernel(const Rows& rows,int dim,Word p,Bits& rng,Counts& counts) {
     if(rows.empty())return rng.vector(dim,p);
     const Vector row_weight=rng.vector(int(rows.size()),p);
     const Vector col_weight=rng.vector(dim,p);
-    std::vector<std::int64_t> sums(dim);
+    const UnsignedRemainder reduce(p);
+    const Wide twice_modulus=Wide(2)*p;
+    const bool biased_product_fits=p<=(Word(1)<<31);
+    std::vector<Wide> sums(dim);
+    // Each incidence contributes at most p to its column accumulator.
+    // Use a single reduction when the largest weighted sum fits in Wide.
+    for(const auto& row:rows)for(int column:row)++sums[column];
+    const Wide max_incidence=*std::max_element(sums.begin(),sums.end());
+    const bool column_product_fits=max_incidence<=std::numeric_limits<Wide>::max()/(Wide(p)*p);
     auto multiply=[&](const Vector& v,Vector& out){
-        std::fill(sums.begin(),sums.end(),0);
+        std::fill(sums.begin(),sums.end(),Wide(0));
         for(std::size_t t=0;t<rows.size();++t) {
             const auto& r=rows[t];
-            const std::int64_t diff=std::int64_t(v[r[0]])+v[r[1]]-v[r[2]]-v[r[3]];
-            const Word w=reduced(diff*row_weight[t],p);
-            sums[r[0]]+=w; sums[r[1]]+=w; sums[r[2]]-=w; sums[r[3]]-=w;
+            // Adding 2p keeps the difference nonnegative without changing its residue.
+            const Wide diff=Wide(v[r[0]])+v[r[1]]+twice_modulus-v[r[2]]-v[r[3]];
+            const Wide factor=biased_product_fits ? diff : reduce(diff);
+            const Word w=reduce(factor*row_weight[t]);
+            const Word negated=p-w;
+            sums[r[0]]+=w; sums[r[1]]+=w;
+            sums[r[2]]+=negated; sums[r[3]]+=negated;
         }
-        for(int j=0;j<dim;++j)out[j]=product(reduced(sums[j],p),col_weight[j],p);
+        if(column_product_fits){
+            for(int j=0;j<dim;++j)out[j]=reduce(sums[j]*col_weight[j]);
+        }else{
+            for(int j=0;j<dim;++j)out[j]=reduce(Wide(reduce(sums[j]))*col_weight[j]);
+        }
         ++counts.products;counts.rows_visited+=rows.size();
     };
     const Vector left=rng.vector(dim,p);

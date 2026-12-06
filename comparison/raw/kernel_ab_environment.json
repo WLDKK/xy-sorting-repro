@@ -1,0 +1,41 @@
+{
+  "started_utc": "2026-12-06T08:00:30.658315+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel(R) Core(TM) Ultra 9 275HX",
+  "compiler": "g++.EXE (x86_64-posix-seh-rev0, Built by MinGW-Builds project) 15.1.0",
+  "flags": [
+    "-O2",
+    "-std=c++17",
+    "-DNDEBUG",
+    "-DPAIR_SUM_NO_MAIN"
+  ],
+  "family": "two_scales",
+  "data_seed": 9369,
+  "solver_seeds": [
+    55,
+    1729,
+    20261128
+  ],
+  "sizes": [
+    256,
+    512,
+    1024,
+    4096
+  ],
+  "repeats_per_seed": 2,
+  "warmup_per_size_and_variant": 1,
+  "kernel_header_sha256": {
+    "baseline": "6687e9642854374f149754312a554ce7b5735ca012d39abc2f655b121bd40ef6",
+    "optimized": "dd0f3571b036e05111dcf100891a27fa49ec46d21598d355500418eac449d533"
+  },
+  "smoke": {
+    "baseline": {
+      "cases": 40,
+      "fallbacks": 9
+    },
+    "optimized": {
+      "cases": 40,
+      "fallbacks": 9
+    }
+  }
+}

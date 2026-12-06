@@ -1,0 +1,32 @@
+{
+  "compiler": "g++.EXE (x86_64-posix-seh-rev0, Built by MinGW-Builds project) 15.1.0",
+  "flags": [
+    "-O2",
+    "-std=c++17",
+    "-DNDEBUG",
+    "-DPAIR_SUM_NO_MAIN"
+  ],
+  "processor": "Intel(R) Core(TM) Ultra 9 275HX",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "source_sha256": {
+    "kernel_benchmark.cpp": "5f1d3eb76adcd89ca621b1335a0329860ef668dfc483f25fda9ddcad08a576fe",
+    "kernel_field.hpp": "dd0f3571b036e05111dcf100891a27fa49ec46d21598d355500418eac449d533",
+    "pair_sum_benchmark.cpp": "e58fc4ebb6d2b48b5e56f595d9f0574f1e6015f6f0abb76da6264678315cd424",
+    "tagged_output.hpp": "852774d70d1e75ea4b83a1e7645d9d557489f9c6d754f9c8c0a971ea880b2c23"
+  },
+  "input_family": "scales",
+  "data_seed": 9369,
+  "sizes": [
+    256,
+    512,
+    1024,
+    4096
+  ],
+  "solver_seeds": [
+    55,
+    1729,
+    20261128
+  ],
+  "warmups_per_method_and_size": 1,
+  "protocol": "One thread. Each seed runs once with each method first. Timings include all output writes and exclude validation."
+}

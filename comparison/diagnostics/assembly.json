@@ -1,0 +1,11 @@
+{
+  "baseline": {
+    "imul": 2,
+    "idiv": 2,
+    "div": 1
+  },
+  "optimized": {
+    "mul": 5,
+    "imul": 8
+  }
+}

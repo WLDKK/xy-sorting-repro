@@ -1,2 +1,6 @@
 * text=auto eol=lf
 raw/** -text
+comparison/raw/** -text whitespace=cr-at-eol
+comparison/diagnostics/** -text whitespace=cr-at-eol
+comparison/legacy-src/** -text
+comparison/kernel-optimization.patch -text whitespace=-blank-at-eol

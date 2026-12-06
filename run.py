@@ -20,6 +20,7 @@ from kernel_cpp_experiment import run as kernel_benchmarks
 from study_results import export as export_studies
 from extended_native import run as run_extended, summarize as summarize_extended
 from extra_cases import run as run_extra_cases, summarize as summarize_extra
+from comparison.compare import run as run_kernel_ab, write_summary as summarize_kernel_ab
 
 
 def comparable(value, same_python):
@@ -143,6 +144,7 @@ def main():
         export_studies(archive,result/"tables_from_archive")
         summarize_extended(archive,result/"tables_from_archive"/"extended_summary.csv")
         summarize_extra(archive,result/"tables_from_archive"/"extra_summary.json")
+        summarize_kernel_ab(ROOT/"comparison/raw/kernel_ab_pairs.jsonl", result/"tables_from_archive"/"kernel_ab_summary.json")
         print("Tables, figure data and paired timing summaries written to results/tables_from_archive.")
         return
     include_cpp=not opt.counts_only
@@ -167,6 +169,7 @@ def main():
             cpp_benchmarks(raw/"external_cpp.jsonl")
             smaller_row_benchmarks(raw/"figure_row_timings.jsonl")
             kernel_benchmarks(raw)
+            run_kernel_ab(raw)
             run_extended(raw,False)
         print("Checking half-budget samples, the rare equality, and merge direction...", flush=True)
         run_extra_cases(raw, include_cpp=include_cpp)
@@ -190,6 +193,7 @@ def main():
         summarize_extra(raw,tables/"extra_summary.json")
         if include_cpp:
             summarize_extended(raw,tables/"extended_summary.csv")
+            summarize_kernel_ab(raw/"kernel_ab_pairs.jsonl", tables/"kernel_ab_summary.json")
         target=result/("full" if include_cpp else "counts")
         publish_results(raw, tables, target)
     print(f"PASS. Recomputed logs and tables are in {target.relative_to(ROOT)}.")

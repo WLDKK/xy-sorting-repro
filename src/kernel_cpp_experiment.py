@@ -51,6 +51,15 @@ def check_implementations(exe):
     assert fallbacks>0
     return dict(cases=cases,fallbacks=fallbacks)
 
+def timing_environment(compiler):
+    sources = ("kernel_benchmark.cpp", "kernel_field.hpp", "pair_sum_benchmark.cpp", "tagged_output.hpp")
+    return dict(compiler=compiler, flags=FLAGS, processor=processor(), platform=platform.platform(),
+                source_sha256={name: sha256((ROOT / name).read_bytes()).hexdigest() for name in sources},
+                input_family="scales", data_seed=9369, sizes=list(SIZES),
+                solver_seeds=[55, 1729, 20261128], warmups_per_method_and_size=1,
+                protocol="One thread. Each seed runs once with each method first. Timings include all output writes and exclude validation.")
+
+
 def run(raw,smoke_only=False):
     raw=Path(raw);raw.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory() as tmp:
@@ -59,7 +68,11 @@ def run(raw,smoke_only=False):
         smoke=check_implementations(exe)
         print(f"Matched Python and C++ on {smoke['cases']} cases, including {smoke['fallbacks']} fallbacks.",flush=True)
         if smoke_only:return
-        with (raw/"kernel_cpp.jsonl").open("w",encoding="utf-8") as log:
+        with (raw / "kernel_cpp_environment.json").open("w", encoding="utf8") as stream:
+            json.dump(timing_environment(compiler), stream, ensure_ascii=False, indent=2)
+            stream.write("\n")
+        with (raw/"kernel_cpp.jsonl").open("w", encoding="utf8") as log, \
+                (raw/"kernel_cpp_runs.jsonl").open("w", encoding="utf8", newline="\n") as measurements:
             for n in SIZES:
                 data=data_for(*two_scales(n,9369,True));digest=sha256(data).hexdigest()
                 print(f"Paired native benchmark, scales-{n}",flush=True)
@@ -67,8 +80,10 @@ def run(raw,smoke_only=False):
                 assert len(records)==6
                 for i,line in enumerate(records):
                     rec=json.loads(line);assert rec['checked']==n*n
-                    rec.update(n=n,family="scales",data_seed=9369,input_sha256=digest,ordinal=i+1,
-                               compiler=compiler,flags=FLAGS,processor=processor(),platform=platform.platform())
+                    rec.update(n=n,input_sha256=digest,ordinal=i+1)
+                    measurements.write(json.dumps(rec,separators=(",",":"))+"\n")
+                    rec.update(family="scales",data_seed=9369,compiler=compiler,flags=FLAGS,
+                               processor=processor(),platform=platform.platform())
                     log.write(json.dumps(rec,separators=(",",":"))+"\n");log.flush()
                 print(f"  six pairs checked; S={rec['S']}",flush=True)
 if __name__=="__main__":

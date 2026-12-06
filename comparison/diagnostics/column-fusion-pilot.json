@@ -1,0 +1,298 @@
+[
+  {
+    "n": 1024,
+    "seed": 55,
+    "order": [
+      "candidate",
+      "candidate_fused"
+    ],
+    "candidate": {
+      "seed": 55,
+      "heap_first": false,
+      "kernel_ns": 291133400,
+      "heap_ns": 42506000,
+      "S": 125581,
+      "checked": 1048576,
+      "matrix_vector_calls": 6139,
+      "sparse_row_visits": 66135447,
+      "fallbacks": 0,
+      "sampling_ns": 76682200,
+      "field_ns": 144851800,
+      "grouping_ns": 40074500,
+      "finish_ns": 16882000,
+      "survivors": [
+        125581,
+        125581,
+        125581,
+        125581
+      ],
+      "training_rows": [
+        10773,
+        0,
+        0,
+        0
+      ],
+      "fields": [
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    "fused": {
+      "seed": 55,
+      "heap_first": false,
+      "kernel_ns": 287344300,
+      "heap_ns": 42746000,
+      "S": 125581,
+      "checked": 1048576,
+      "matrix_vector_calls": 6139,
+      "sparse_row_visits": 66135447,
+      "fallbacks": 0,
+      "sampling_ns": 77200500,
+      "field_ns": 142290400,
+      "grouping_ns": 39227700,
+      "finish_ns": 15810800,
+      "survivors": [
+        125581,
+        125581,
+        125581,
+        125581
+      ],
+      "training_rows": [
+        10773,
+        0,
+        0,
+        0
+      ],
+      "fields": [
+        1,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "n": 1024,
+    "seed": 55,
+    "order": [
+      "candidate_fused",
+      "candidate"
+    ],
+    "candidate": {
+      "seed": 55,
+      "heap_first": false,
+      "kernel_ns": 290950400,
+      "heap_ns": 42380200,
+      "S": 125581,
+      "checked": 1048576,
+      "matrix_vector_calls": 6139,
+      "sparse_row_visits": 66135447,
+      "fallbacks": 0,
+      "sampling_ns": 76499600,
+      "field_ns": 144889800,
+      "grouping_ns": 39681500,
+      "finish_ns": 16492200,
+      "survivors": [
+        125581,
+        125581,
+        125581,
+        125581
+      ],
+      "training_rows": [
+        10773,
+        0,
+        0,
+        0
+      ],
+      "fields": [
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    "fused": {
+      "seed": 55,
+      "heap_first": false,
+      "kernel_ns": 283246800,
+      "heap_ns": 42209300,
+      "S": 125581,
+      "checked": 1048576,
+      "matrix_vector_calls": 6139,
+      "sparse_row_visits": 66135447,
+      "fallbacks": 0,
+      "sampling_ns": 77305700,
+      "field_ns": 138286800,
+      "grouping_ns": 39094000,
+      "finish_ns": 16274400,
+      "survivors": [
+        125581,
+        125581,
+        125581,
+        125581
+      ],
+      "training_rows": [
+        10773,
+        0,
+        0,
+        0
+      ],
+      "fields": [
+        1,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "n": 4096,
+    "seed": 55,
+    "order": [
+      "candidate",
+      "candidate_fused"
+    ],
+    "candidate": {
+      "seed": 55,
+      "heap_first": false,
+      "kernel_ns": 5884677300,
+      "heap_ns": 812484600,
+      "S": 1546738,
+      "checked": 16777216,
+      "matrix_vector_calls": 24571,
+      "sparse_row_visits": 1096480875,
+      "fallbacks": 0,
+      "sampling_ns": 1256038600,
+      "field_ns": 2690665000,
+      "grouping_ns": 1362185800,
+      "finish_ns": 390297700,
+      "survivors": [
+        1546738,
+        1546738,
+        1546738,
+        1546738
+      ],
+      "training_rows": [
+        44625,
+        0,
+        0,
+        0
+      ],
+      "fields": [
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    "fused": {
+      "seed": 55,
+      "heap_first": false,
+      "kernel_ns": 5726952600,
+      "heap_ns": 806439000,
+      "S": 1546738,
+      "checked": 16777216,
+      "matrix_vector_calls": 24571,
+      "sparse_row_visits": 1096480875,
+      "fallbacks": 0,
+      "sampling_ns": 1245749700,
+      "field_ns": 2550672700,
+      "grouping_ns": 1351640800,
+      "finish_ns": 392626400,
+      "survivors": [
+        1546738,
+        1546738,
+        1546738,
+        1546738
+      ],
+      "training_rows": [
+        44625,
+        0,
+        0,
+        0
+      ],
+      "fields": [
+        1,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "n": 4096,
+    "seed": 55,
+    "order": [
+      "candidate_fused",
+      "candidate"
+    ],
+    "candidate": {
+      "seed": 55,
+      "heap_first": false,
+      "kernel_ns": 5845852400,
+      "heap_ns": 808172100,
+      "S": 1546738,
+      "checked": 16777216,
+      "matrix_vector_calls": 24571,
+      "sparse_row_visits": 1096480875,
+      "fallbacks": 0,
+      "sampling_ns": 1253821200,
+      "field_ns": 2650427300,
+      "grouping_ns": 1366503500,
+      "finish_ns": 390931500,
+      "survivors": [
+        1546738,
+        1546738,
+        1546738,
+        1546738
+      ],
+      "training_rows": [
+        44625,
+        0,
+        0,
+        0
+      ],
+      "fields": [
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    "fused": {
+      "seed": 55,
+      "heap_first": false,
+      "kernel_ns": 5763995500,
+      "heap_ns": 813015500,
+      "S": 1546738,
+      "checked": 16777216,
+      "matrix_vector_calls": 24571,
+      "sparse_row_visits": 1096480875,
+      "fallbacks": 0,
+      "sampling_ns": 1258775100,
+      "field_ns": 2558105800,
+      "grouping_ns": 1377301700,
+      "finish_ns": 381251200,
+      "survivors": [
+        1546738,
+        1546738,
+        1546738,
+        1546738
+      ],
+      "training_rows": [
+        44625,
+        0,
+        0,
+        0
+      ],
+      "fields": [
+        1,
+        2,
+        2,
+        2
+      ]
+    }
+  }
+]

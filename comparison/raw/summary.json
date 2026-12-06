@@ -1,0 +1,50 @@
+[
+  {
+    "n": 256,
+    "pairs": 6,
+    "baseline_kernel_ms": 22.9899,
+    "optimized_kernel_ms": 17.80795,
+    "baseline_field_ms": 13.2611,
+    "optimized_field_ms": 8.21015,
+    "optimized_heap_ms": 2.2148,
+    "median_paired_speedup": 1.275786109403356,
+    "min_paired_speedup": 1.2459737480305646,
+    "max_paired_speedup": 1.3251141967593119
+  },
+  {
+    "n": 512,
+    "pairs": 6,
+    "baseline_kernel_ms": 91.6008,
+    "optimized_kernel_ms": 69.882,
+    "baseline_field_ms": 54.30465,
+    "optimized_field_ms": 33.22175,
+    "optimized_heap_ms": 9.6878,
+    "median_paired_speedup": 1.315109981013225,
+    "min_paired_speedup": 1.3080435132401618,
+    "max_paired_speedup": 1.3378509100680254
+  },
+  {
+    "n": 1024,
+    "pairs": 6,
+    "baseline_kernel_ms": 371.58055,
+    "optimized_kernel_ms": 283.8538,
+    "baseline_field_ms": 225.3683,
+    "optimized_field_ms": 139.2507,
+    "optimized_heap_ms": 42.57835,
+    "median_paired_speedup": 1.3079937670795645,
+    "min_paired_speedup": 1.296024339429679,
+    "max_paired_speedup": 1.316895357727439
+  },
+  {
+    "n": 4096,
+    "pairs": 6,
+    "baseline_kernel_ms": 7285.20795,
+    "optimized_kernel_ms": 6047.90855,
+    "baseline_field_ms": 3808.15385,
+    "optimized_field_ms": 2620.5574,
+    "optimized_heap_ms": 805.00255,
+    "median_paired_speedup": 1.2128054162608675,
+    "min_paired_speedup": 1.1965881739529414,
+    "max_paired_speedup": 1.2488632788710627
+  }
+]
