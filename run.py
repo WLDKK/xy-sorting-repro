@@ -53,7 +53,7 @@ def compare_cpp_records(raw, archived):
 def compare_records(raw, archived, include_cpp):
     same_python=platform.python_version()==read_json(archived/"environment.json")["python"].split()[0]
     compare_count_logs(raw, archived, ["E01.jsonl","E02.json","E02-batch.json","E03.json",
-                                       "cross_checks.jsonl","tie_orders.json","large_kernel.jsonl"])
+                                       "cross_checks.jsonl","mod2_rounds.jsonl","tie_orders.json","large_kernel.jsonl"])
     measured=read_lines(raw/"scales256_phases.jsonl")
     original=read_lines(archived/"scales256_phases.jsonl")
     assert len(measured)==len(original)==9
@@ -106,7 +106,7 @@ def repeat_table(number, archived, results):
             tie_orders(raw)
             cross_checks(raw)
             new_cases(raw)
-            compare_count_logs(raw, archived, ["tie_orders.json", "cross_checks.jsonl", "E01.jsonl"])
+            compare_count_logs(raw, archived, ["tie_orders.json", "cross_checks.jsonl", "mod2_rounds.jsonl", "E01.jsonl"])
         tables = Path(tmp) / "tables"
         generate_table(number, raw, tables)
         publish_results(raw, tables, target)
@@ -170,7 +170,7 @@ def main():
             run_extended(raw,False)
         print("Checking half-budget samples, the rare equality, and merge direction...", flush=True)
         run_extra_cases(raw, include_cpp=include_cpp)
-        extra_counts = ["half_budget_seeds.jsonl", "rare_rounds.json"]
+        extra_counts = ["half_budget_seeds.jsonl", "rare_rounds.json", "rare_seed_trials.jsonl"]
         if include_cpp:
             extra_counts.append("axis_levels.json")
         compare_count_logs(raw, archive, extra_counts)

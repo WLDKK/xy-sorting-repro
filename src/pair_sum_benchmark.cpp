@@ -186,8 +186,10 @@ int main(int argc, char** argv) {
         for (auto& v : *axis) if (!(std::cin >> v)) return 1;
         if (!std::is_sorted(axis->begin(), axis->end())) return 1;
     }
-    if ((y.front()<0 && x.front()<std::numeric_limits<Value>::min()-y.front()) ||
-        (y.back()>0 && x.back()>std::numeric_limits<Value>::max()-y.back())) return 1;
+    if (!pair_sums_fit_int64(x, y)) {
+        std::cerr << "pair sum outside int64\n";
+        return 1;
+    }
     if (argc==2 && std::string(argv[1])=="--levels") {
         report_levels(x,y);
         return 0;

@@ -93,13 +93,18 @@ def write_table5(raw, tables):
     forced=[r for r in case if r["family"]=="mod2"]
     sizes={name:sum(r["family"]==name for r in case) for name in ("exhaustive","rational","mod2")}
     scale_count=len(case)-sum(sizes.values())
-    rejected=sum(r["rejected"] for r in forced)
+    rounds = read_lines(raw / "mod2_rounds.jsonl")
+    assert [r["seed"] for r in rounds] == [r["seed"] for r in forced]
+    rejected = sum(r["failed_prefixes"] for r in rounds)
+    fallbacks = sum(r["round_fallbacks"] for r in rounds)
+    assert rejected == sum(r["rejected"] for r in forced)
+    cap, = {r["dimension_cap"] for r in rounds}
     triples=sum(r["checked"] for r in fixed)
     checks=[
         ("同值多根排列","Equal-root orders",len(tags),"全部与字典序参考相同","All match the tagged reference order"),
         ("独立交叉组","Independent cross-checks",len(case),f'{sizes["exhaustive"]} 穷举、{sizes["rational"]} 有理数、{len(forced)} 碰撞、{scale_count} 规模对照，全通过',
          f'{sizes["exhaustive"]} exhaustive, {sizes["rational"]} rational, {len(forced)} collision, {scale_count} scale cases; all pass'),
-        ("其中：模 2 指纹碰撞测试","Of which: modulus-2 fingerprint collision tests",len(forced),f"{rejected} 次分组未通过和值核验，全部输出正确",f"{rejected} partitions failed the sum check; all outputs exact"),
+        ("其中：模 2 指纹碰撞测试","Of which: modulus-2 fingerprint collision tests",len(forced),f"每轮至多 {cap} 维，{rejected} 次前缀核验未通过，{fallbacks} 次整轮回退",f"Up to {cap} dims/round. {rejected} failed prefix checks, {fallbacks} round fallbacks."),
         ("固定轮数有理数输入","Fixed-round rational inputs",len(fixed),f"{triples} 个输出三元组逐项相同",f"All {triples} output triples match")]
     write_rows(tables, "checks_cn.tex",[[zh,n,zr] for zh,en,n,zr,er in checks])
     write_rows(tables, "checks_en.tex",[[en,n,er] for zh,en,n,zr,er in checks])

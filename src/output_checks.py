@@ -42,8 +42,19 @@ def cross_cases():
             yield family, seed, list(range(n)), y
 
 
+def mod2_round_record(seed, counts, rounds):
+    dimensions = [r[2] for r in rounds]
+    assert len(rounds) == 2 and dimensions == [8, 8]
+    assert all(start == end for start, _, _, end, _ in rounds)
+    assert counts["detected_foreign_collisions"] == sum(dimensions)
+    assert counts["fallbacks"] == len(rounds)
+    return dict(seed=seed, dimension_cap=8, dimensions_by_round=dimensions,
+                failed_prefixes=counts["detected_foreign_collisions"], round_fallbacks=counts["fallbacks"])
+
+
 def cross_checks(raw):
     counts_by_family = Counter()
+    collision_records = []
     with (raw/"cross_checks.jsonl").open("w", encoding="utf-8") as log:
         for case, (family, seed, x, y) in enumerate(cross_cases()):
             ref = oracle(x, y)
@@ -52,13 +63,16 @@ def cross_checks(raw):
                 early_stop=False, test_primes=[2] if family=="mod2" else None)
             assert deterministic == ref and tagged == ref
             if family == "mod2":
-                assert all(start == end for start, _, _, end, _ in rounds)
+                collision_records.append(mod2_round_record(seed, counts, rounds))
             counts_by_family[family] += 1
             record = dict(case=case, family=family, seed=seed, n=len(x),
                 S=len({v for v, _, _ in ref}), checked=len(ref), ok=True,
                 remaining=counts["remaining_representatives"],
                 rejected=counts["detected_foreign_collisions"])
             log.write(json.dumps(record, separators=(",", ":"))+"\n")
+    with (raw / "mod2_rounds.jsonl").open("w", encoding="utf-8", newline="\n") as stream:
+        for record in collision_records:
+            stream.write(json.dumps(record, separators=(",", ":")) + "\n")
     assert counts_by_family == dict(exhaustive=811, rational=30, mod2=12,
                                      progression=2, distinct=2, overlap=3, skew=3)
 

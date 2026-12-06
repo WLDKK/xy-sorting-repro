@@ -101,9 +101,11 @@ def draw_kernel(data,folder,zh):
         edge = "#697177" if key == "other_ns" else "white"
         cont=right.barh(positions,values,left=starts,height=.65,color=col,edgecolor=edge,linewidth=.35,label=label)
         hh.append(cont)
-        if i<2:
+        if i < 3:
             for y,x,width in zip(positions,starts,values):
-                right.text(x+width/2,y,f"{width:.1f}",ha="center",va="center",fontsize=7.3,
+                # Allow a print margin inside the shortest Group/check segments.
+                size = 6.2 if i == 2 and width < 12 else 7.3
+                right.text(x+width/2,y,f"{width:.1f}",ha="center",va="center",fontsize=size,
                            color="white" if i==1 else "#1A2733")
     right.set_ylim(-.48,4.25);right.set_xlim(0,100)
     right.set_yticks(positions,[r["implementation"] for r in rows])

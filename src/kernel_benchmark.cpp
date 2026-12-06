@@ -263,8 +263,7 @@ int main(int argc,char** argv){
             for(auto& v:*a)if(!(std::cin>>v))throw std::runtime_error("missing coordinate");
             if(!std::is_sorted(a->begin(),a->end()))throw std::runtime_error("unsorted input");
         }
-        if((y.front()<0 && x.front()<std::numeric_limits<Value>::min()-y.front()) ||
-           (y.back()>0 && x.back()>std::numeric_limits<Value>::max()-y.back()))
+        if (!pair_sums_fit_int64(x, y))
             throw std::overflow_error("pair sum outside int64");
         if(argc==4 && std::string(argv[1])=="--isolated"){
             isolated_run(x,y,argv[2],Word(std::stoul(argv[3])));

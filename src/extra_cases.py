@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+from collections import Counter
 from math import isqrt
 from pathlib import Path
 from statistics import median
@@ -41,8 +42,8 @@ def half_budget(raw):
             log.write(json.dumps(record, separators=(",", ":")) + "\n")
 
 
-def rare_witness(raw):
-    n, seed = 64, 55
+def rare_trial(seed):
+    n = 64
     L = 4 * n * n
     x = [*range(n - 1), L]
     y = [*range(n - 1), L + n - 2]
@@ -58,10 +59,20 @@ def rare_witness(raw):
     out, counts, _ = solve(x, y, seed=seed, ledger=True, trace=trace)
     assert out == oracle(x, y)
     assert counts["distinct_output_values"] == 4 * n - 5
-    assert [len(out)] + [r["after"] for r in rounds] == [4096, 252, 251, 251]
-    assert rounds[0]["target_draws"] == 0 and rounds[1]["target_draws"] > 0
-    save_json(raw / "rare_rounds.json", dict(n=n, L=L, solver_seed=seed, S=4*n-5, checked=len(out),
-              target_cells=[divmod(e, n) for e in sorted(target)], rounds=rounds))
+    assert len(rounds) == 3
+    assert all(r["draws"] == 6 * (2*n) and 4*n-5 <= r["after"] <= r["before"] for r in rounds)
+    return dict(n=n, L=L, solver_seed=seed, S=4*n-5, checked=len(out),
+                target_cells=[divmod(e, n) for e in sorted(target)], rounds=rounds)
+
+
+def rare_witness(raw):
+    example = rare_trial(55)
+    assert [r["after"] for r in example["rounds"]] == [252, 251, 251]
+    assert [r["target_draws"] for r in example["rounds"]] == [0, 4, 0]
+    save_json(raw / "rare_rounds.json", example)
+    with (raw / "rare_seed_trials.jsonl").open("w", encoding="utf-8", newline="\n") as stream:
+        for seed in REF_SEEDS:
+            stream.write(json.dumps(rare_trial(seed), separators=(",", ":")) + "\n")
 
 
 def verify_transposed_order(x, y):
@@ -136,6 +147,12 @@ def summarize(raw, output):
     summary = dict(half_budget=dict(data_seed=2013, draws=672, samples=len(shares),
                    denominator="N-S", min_percent=min(shares), median_percent=median(shares),
                    max_percent=max(shares)), rare_survivors=[rare["checked"]] + [r["after"] for r in rare["rounds"]])
+    trials = read_lines(raw / "rare_seed_trials.jsonl")
+    assert [row["solver_seed"] for row in trials] == list(REF_SEEDS)
+    first = Counter(row["rounds"][0]["after"] for row in trials)
+    by_round = [sum(row["rounds"][i]["after"] == row["S"] for row in trials) for i in range(3)]
+    summary["rare_seed_trials"] = dict(trials=len(trials), first_round_counts=dict(sorted(first.items())),
+                                       reached_support_by_round=by_round)
     if (raw / "axis_levels.json").is_file():
         summary["original_example_reads_per_output"] = [
             dict(n=r["n"], x_rows=r["x_rows"]["reads"]/r["n"]**2, y_rows=r["y_rows"]["reads"]/r["n"]**2)
