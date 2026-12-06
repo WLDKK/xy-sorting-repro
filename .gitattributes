@@ -1,5 +1,6 @@
 * text=auto eol=lf
 raw/** -text
+raw/extended_native_manifest.json whitespace=cr-at-eol
 comparison/raw/** -text whitespace=cr-at-eol
 comparison/diagnostics/** -text whitespace=cr-at-eol
 comparison/legacy-src/** -text

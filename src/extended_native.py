@@ -22,7 +22,7 @@ from benchmarks import data_for
 from families import two_scales
 from large_profile import processor
 
-SRC = Path(__file__).resolve().parents[1] / "comparison" / "legacy-src"
+SRC = Path(__file__).resolve().parent
 CASES = [('scales', n) for n in (256, 512, 1024, 4096)] + [('example1', n) for n in (256, 1024, 4096)]
 SEEDS = tuple(Random(24590317).sample(range(1, 2**32), 20))
 FLAGS = ['-O2', '-std=c++17', '-DNDEBUG']

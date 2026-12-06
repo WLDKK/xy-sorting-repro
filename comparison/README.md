@@ -4,9 +4,9 @@
 
 ## 两批计时的口径
 
-- **论文第 5.3 节和图 3(b)** 读取仓库根目录的 `raw/kernel_cpp.jsonl`。每个规模在同一进程中预热一次，然后用三个求解种子，各测一遍原型先、一遍堆先。原样保留的逐次记录另存于 `raw/kernel_cpp_runs.jsonl`，两份文件的全部计时、顺序和轨迹字段逐项相同。论文中的倍率为两种方法各自六次端到端用时的中位数之比。代码、编译选项、硬件和种子见 `raw/kernel_cpp_environment.json`。
+- **第 5.3 节的原型与堆归并计时和图 3(b) 的 C++17 数据** 读取仓库根目录的 `raw/kernel_cpp.jsonl`。每个规模在同一进程中预热一次，然后用三个求解种子，各测一遍原型先、一遍堆先。原样保留的逐次记录另存于 `raw/kernel_cpp_runs.jsonl`，两份文件的全部计时、顺序和轨迹字段逐项相同。论文中的倍率为两种方法各自六次端到端用时的中位数之比。代码、编译选项、硬件和种子见 `raw/kernel_cpp_environment.json`。
 - **本补充实验** 使用 `comparison/raw/kernel_ab_pairs.jsonl`。在同一输入和种子下分别运行新旧原型，每个种子交换两种原型的先后顺序。每个原型进程内部先测核指纹、后测堆。这里的堆计时用于记录该次运行环境。正文使用前一批顺序平衡的原型与堆归并计时。
-- **历史记录** 保存在 `comparison/raw/kernel_cpp_v1.2.1.jsonl`，与 v1.2.1 发布的四档 C++ 主计时逐字节一致。20 种子及峰值工作集的原始数据见根目录 `raw/extended_native.jsonl`。其构建清单列出的四个原始 C++ 文件保存在 `comparison/legacy-src/`，对应 v1.1.0 的测量源码，并随 v1.2.1 归档。其 `kernel_field.hpp` 与 v1.2.1 的核实现逐字节相同。新旧原型配对时只替换这一头文件，其他三个文件均从当前 `src/` 取用。
+- **历史记录** 保存在 `comparison/raw/kernel_cpp_v1.2.1.jsonl`，与 v1.2.1 发布的四档 C++ 主计时逐字节一致。两种核实现配对时仅以 `comparison/legacy-src/kernel_field.hpp` 替换当前同名头文件，其他编译输入均取自 `src/`。论文的 20 种子实验和峰值工作集统一使用 `src/` 中的优化实现，其原始记录见根目录 `raw/extended_native.jsonl`。早先的独立进程测量保存在 [v1.3.0 归档](https://github.com/WLDKK/xy-sorting-repro/tree/v1.3.0/raw)。
 
 ## 新旧原型实测
 
