@@ -12,6 +12,7 @@ from experiments import new_cases, shared_batch, trajectories
 from output_checks import check_examples, cross_checks, tie_orders
 from scaling import kernel_counts, phase_profile, PHASE_KEYS
 from benchmarks import run as cpp_benchmarks
+from integer_baselines import run as integer_benchmarks, summarize as summarize_integers
 from large_profile import run_python
 from tables import generate, generate_table, read_json, read_lines
 from early_comparison import run as early_benchmarks
@@ -93,6 +94,7 @@ def repeat_table(number, archived, results):
         if number == 2:
             trajectories(raw)
             cpp_benchmarks(raw / "external_cpp.jsonl")
+            integer_benchmarks(raw / "integer_baselines.jsonl")
             compare_count_logs(raw, archived, ["E03.json"])
             compare_cpp_records(raw, archived)
         elif number == 3:
@@ -110,6 +112,8 @@ def repeat_table(number, archived, results):
             compare_count_logs(raw, archived, ["tie_orders.json", "cross_checks.jsonl", "mod2_rounds.jsonl", "E01.jsonl"])
         tables = Path(tmp) / "tables"
         generate_table(number, raw, tables)
+        if number == 2:
+            summarize_integers(raw/"integer_baselines.jsonl", tables/"integer_baselines.csv")
         publish_results(raw, tables, target)
     print(f"Table {number} reproduced and checked. Results: {target.relative_to(ROOT)}")
 
@@ -141,6 +145,7 @@ def main():
         return
     if opt.tables_only:
         generate(archive,result/"tables_from_archive")
+        summarize_integers(archive/"integer_baselines.jsonl", result/"tables_from_archive"/"integer_baselines.csv")
         export_studies(archive,result/"tables_from_archive")
         summarize_extended(archive,result/"tables_from_archive"/"extended_summary.csv")
         summarize_extra(archive,result/"tables_from_archive"/"extra_summary.json")
@@ -167,6 +172,8 @@ def main():
         if include_cpp:
             print("Timing three C++ methods and checking the merge levels...",flush=True)
             cpp_benchmarks(raw/"external_cpp.jsonl")
+            print("Timing the signed-integer sorting controls on the same inputs...", flush=True)
+            integer_benchmarks(raw/"integer_baselines.jsonl")
             smaller_row_benchmarks(raw/"figure_row_timings.jsonl")
             kernel_benchmarks(raw)
             run_kernel_ab(raw)
@@ -193,6 +200,7 @@ def main():
         summarize_extra(raw,tables/"extra_summary.json")
         if include_cpp:
             summarize_extended(raw,tables/"extended_summary.csv")
+            summarize_integers(raw/"integer_baselines.jsonl",tables/"integer_baselines.csv")
             summarize_kernel_ab(raw/"kernel_ab_pairs.jsonl", tables/"kernel_ab_summary.json")
         target=result/("full" if include_cpp else "counts")
         publish_results(raw, tables, target)

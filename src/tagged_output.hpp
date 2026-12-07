@@ -30,4 +30,5 @@ using Output = std::vector<Item>;
 
 Output row_tree(const Axis& x, const Axis& y);
 Output replace_root_heap(const Axis& x, const Axis& y);
+Output sort_all(const Axis& x, const Axis& y);
 std::size_t validate(const Output& answer, const Axis& x, const Axis& y);

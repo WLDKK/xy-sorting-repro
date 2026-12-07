@@ -1,6 +1,6 @@
 # 小和集 X+Y 全输出排序的复现实验
 
-本仓库对应《比较加法模型下小和集 X+Y 的全输出排序算法》。两种算法都输出全部三元组 `(X[i] + Y[j], i, j)`，和值相等时按原下标对排序。v1.3.1 收录 C++17 与 CPython 实现、固定种子、原始计时和操作计数，以及终稿表 2–5 和图 2–3 的生成程序。[本版压缩包与英文矢量原图](https://github.com/WLDKK/xy-sorting-repro/releases/tag/v1.3.1)
+本仓库对应《比较加法模型下小和集 X+Y 的全输出排序算法》。两种算法都输出全部三元组 `(X[i] + Y[j], i, j)`，和值相等时按原下标对排序。v1.4.0 收录 C++17 与 CPython 实现、固定种子、原始计时和操作计数，以及表 2–5 和图 2–3 的生成程序。第 5.2 节的整数排序对照另附逐次计时和中位数汇总。[本版压缩包与英文矢量原图](https://github.com/WLDKK/xy-sorting-repro/releases/tag/v1.4.0)
 
 Reproducibility materials for *Full-output sorting of X+Y with small support in the comparison-addition model*. Run `python run.py --tables-only` to reconstruct the published values from the original logs. Run `python run.py --table 3` to regenerate and check the common-sample experiment, including the exact rational reference.
 
@@ -16,7 +16,7 @@ python run.py --tables-only
 
 | 稿件 | 独立重新运行并核对 | 归档输入（位于 `raw/`） | 表体文件 |
 | --- | --- | --- | --- |
-| 表 2(a)、(b) | `python run.py --table 2` | `E03.json`、`external_cpp.jsonl`，分层读取量另见 `row_levels.jsonl` | `baselines.tex`、`timings.tex` |
+| 表 2(a)、(b) 及第 5.2 节整数对照 | `python run.py --table 2` | `E03.json`、`external_cpp.jsonl`、`row_levels.jsonl`、`integer_baselines.jsonl` | `baselines.tex`、`timings.tex`、`integer_baselines.csv` |
 | 表 3 | `python run.py --table 3` | `E02-batch.json`、`E02.json` | `batch.tex` |
 | 表 4(a)、(b) | `python run.py --table 4` | `E03.json`、`large_kernel.jsonl` | `paths.tex`、`costs.tex` |
 | 表 5 | `python run.py --table 5` | `tie_orders.json`、`cross_checks.jsonl`、`mod2_rounds.jsonl`、`E01.jsonl` | `checks_cn.tex`、`checks_en.tex` |
@@ -29,6 +29,19 @@ python src/kernel_cpp_experiment.py --raw results/cpp-smoke --smoke-only
 ```
 
 完整重跑使用 `python run.py`，包括每轴 4096 项的四轮 CPython 计时、早停对照、C++ 配对实验和下文的三个新增核对。输出位于 `results/full/`。`python run.py --counts-only` 运行其中的 Python 部分，输出位于 `results/counts/`。新旧核实现的配对实验也可用 `python comparison/compare.py --out results/kernel_ab` 单独重测。4096 项输入的一次全输出含 16777216 个三元组，归档 CPython 测量的峰值工作集约为 4.41 GiB。
+
+## 第 5.2 节的整数排序对照
+
+本组复用表 2(b) 的八个输入，运行前生成相同的两轴坐标，再核对输入字节的 SHA-256 和输出支撑。每组都在同一 C++17 可执行文件中比较平衡行归并、堆顶单次下滤的堆归并、全量 `std::sort` 和稳定基数排序。仅在 `linear` 上另测直接计数分桶。基数排序按行主序枚举，将 64 位有符号和值减去最小和值后作为非负键，按由低到高的有效字节稳定分发。减法使用无符号算术，可覆盖整个有符号 64 位键域。计数分桶对每个可能的和值开一个桶，以前缀和定位，再按行主序稳定写入。两种实现均保留每个原始下标对。按和值取位或寻址利用了实验的整数输入条件。
+
+每法预热一次，每个输入交错测量 20 轮。方法在各执行位置出现次数相同，每一对不同方法在同一轮中相邻且按指定方向执行的次数也相同。GCC 15.1.0 使用 `-O2 -std=c++17 -DNDEBUG`，各方法均为单线程。计时从进入方法到返回完整三元组数组，包括分配、计算和值、排序和写出。输入生成与计时后的逐项核对另计。输出总数、下标范围、和值以及严格三元组次序全部通过检查。比较新方法时使用同一批的各法中位数。表 2(b) 与图 2 的原计时仍由 `external_cpp.jsonl` 和 `figure_row_timings.jsonl` 生成。
+
+```sh
+python src/integer_baselines.py --smoke
+python src/integer_baselines.py
+```
+
+第一条命令检查负数、重复项、跨字节键、64 位端点及溢出拒绝。第二条命令重跑八个输入，把逐轮顺序、纳秒数和中位数 CSV 写入 `results/integer/`。归档的原始记录与汇总分别见 [逐轮计时](raw/integer_baselines.jsonl) 和 [八组输入的中位数](raw/integer_baselines.csv)。CSV 最后一列是同批行归并中位用时除以该方法中位用时。大于 1 表示该方法用时较短。计数分桶的两行对应 `linear` 的两个规模。
 
 ## 表 3 的共同样本
 

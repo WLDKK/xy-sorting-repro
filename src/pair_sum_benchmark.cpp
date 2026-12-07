@@ -178,6 +178,8 @@ void report_levels(const Axis& x, const Axis& y) {
 }
 
 #ifndef PAIR_SUM_NO_MAIN
+#include "integer_baselines.hpp"
+
 int main(int argc, char** argv) {
     int n;
     if (!(std::cin >> n) || n <= 0 || n > std::numeric_limits<int>::max()/n) return 1;
@@ -192,6 +194,16 @@ int main(int argc, char** argv) {
     }
     if (argc==2 && std::string(argv[1])=="--levels") {
         report_levels(x,y);
+        return 0;
+    }
+    if (argc == 2 && (std::string(argv[1]) == "--integer" ||
+                      std::string(argv[1]) == "--integer-dense")) {
+        try {
+            integer_bench::compare(x, y, std::string(argv[1]) == "--integer-dense");
+        } catch (const std::exception& e) {
+            std::cerr << e.what() << '\n';
+            return 1;
+        }
         return 0;
     }
     if (argc!=1) return 1;
