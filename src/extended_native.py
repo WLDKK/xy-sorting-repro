@@ -122,8 +122,31 @@ def summarize(folder,dest):
             rows.append(result)
     dest.parent.mkdir(parents=True,exist_ok=True)
     with dest.open('w',encoding='utf8',newline='') as file:
-        writer=csv.DictWriter(file,fieldnames=rows[0]);writer.writeheader();writer.writerows(rows)
+        writer=csv.DictWriter(file,fieldnames=rows[0],lineterminator='\n');writer.writeheader();writer.writerows(rows)
     return rows
+
+
+def write_extended_tables(raw, destination, check_archive=False):
+    """Rebuild the complete summary and the seven kernel rows of supplementary Table 6."""
+    rebuilt = destination / "extended_summary.csv"
+    rows = summarize(raw, rebuilt)
+    if check_archive:
+        stored = raw / "extended_summary.csv"
+        if stored.read_text(encoding="utf8") != rebuilt.read_text(encoding="utf8"):
+            raise ValueError("raw/extended_summary.csv differs from the summary of extended_native.jsonl")
+    lines = []
+    for row in rows:
+        if row["method"] != "kernel":
+            continue
+        fields = json.loads(row["first_fields"])
+        samples = row["samples"]
+        if fields.get("1", 0) + fields.get("2", 0) != samples:
+            raise ValueError("First-round prime counts do not fit Table 6")
+        cells = [row["family"], row["n"], row["S"],
+                 f"{row['first_exact']} / {samples}", f"{fields.get('1', 0)} / {fields.get('2', 0)}",
+                 f"{row['median_s']:.4f}", f"{row['q1_s']:.4f}--{row['q3_s']:.4f}", f"{row['iqr_s']:.4f}"]
+        lines.append(" & ".join(map(str, cells)) + r" \\")
+    (destination / "table6-rows.tex").write_bytes(("\n".join(lines) + "\n").encode("utf8"))
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)

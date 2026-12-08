@@ -1,8 +1,18 @@
 # 小和集 X+Y 全输出排序的复现实验
 
-本仓库对应《比较加法模型下小和集 X+Y 的全输出排序算法》。两种算法都输出全部三元组 `(X[i] + Y[j], i, j)`，和值相等时按原下标对排序。v1.4.0 收录 C++17 与 CPython 实现、固定种子、原始计时和操作计数，以及表 2–5 和图 2–3 的生成程序。第 5.2 节的整数排序对照另附逐次计时和中位数汇总。[本版压缩包与英文矢量原图](https://github.com/WLDKK/xy-sorting-repro/releases/tag/v1.4.0)
+本仓库对应《比较加法模型下小和集 X+Y 的全输出排序算法》。两种算法都输出全部三元组 `(X[i] + Y[j], i, j)`，和值相等时按原下标对排序。v1.4.1 收录 C++17 与 CPython 实现、固定种子、原始计时和操作计数，以及投稿版表 2–5、详细版表 6 和图 2–3 的生成程序。第 5.2 节的整数排序对照另附逐次计时和中位数汇总。[本版压缩包与英文矢量原图](https://github.com/WLDKK/xy-sorting-repro/releases/tag/v1.4.1)
 
 Reproducibility materials for *Full-output sorting of X+Y with small support in the comparison-addition model*. Run `python run.py --tables-only` to reconstruct the published values from the original logs. Run `python run.py --table 3` to regenerate and check the common-sample experiment, including the exact rational reference.
+
+## 稿件与复现材料
+
+| 入口 | 内容 |
+| --- | --- |
+| [随稿详细版](supplement/README.md) | 完整证明、稀疏核采样伪代码与表 6 的多种子扩展实验，可直接[阅读 PDF](supplement/full-version.pdf)。 |
+| [实验源码](src/) 与 [运行入口](run.py) | 确定性与随机算法的实现，以及独立核对和计时程序。 |
+| [数据与统计](raw/) | 逐次原始记录、种子和汇总。[完整 CSV](raw/extended_summary.csv) 由 [20 种子逐次日志](raw/extended_native.jsonl) 生成。 |
+| [论文图形](figures/) | 图 2 和图 3 的矢量 PDF。 |
+| [实现版本对照](comparison/) | 模运算实现的配对实验、源码差异与相应记录。 |
 
 ## 环境与首次运行
 
@@ -12,7 +22,7 @@ Reproducibility materials for *Full-output sorting of X+Y with small support in 
 python run.py --tables-only
 ```
 
-结果写入 `results/tables_from_archive/`。此命令从原始记录重建全部表体、两图的数据、C++ 分阶段占比、早停对照及新旧核实现的配对汇总。表 1 是相关工作的理论比较。重新测得的时间会随硬件、编译器和系统负载变化。表 2–5 的输出位置、单独重跑命令如下。
+结果写入 `results/tables_from_archive/`。此命令从原始记录重建全部表体、两图的数据、C++ 分阶段占比、早停对照及新旧核实现的配对汇总。表 1 是相关工作的理论比较。重新测得的时间会随硬件、编译器和系统负载变化。下表给出投稿版表 2–5 和详细版表 6 的重跑命令与输出位置。
 
 | 稿件 | 独立重新运行并核对 | 归档输入（位于 `raw/`） | 表体文件 |
 | --- | --- | --- | --- |
@@ -20,8 +30,9 @@ python run.py --tables-only
 | 表 3 | `python run.py --table 3` | `E02-batch.json`、`E02.json` | `batch.tex` |
 | 表 4(a)、(b) | `python run.py --table 4` | `E03.json`、`large_kernel.jsonl` | `paths.tex`、`costs.tex` |
 | 表 5 | `python run.py --table 5` | `tie_orders.json`、`cross_checks.jsonl`、`mod2_rounds.jsonl`、`E01.jsonl` | `checks_cn.tex`、`checks_en.tex` |
+| 详细版表 6 | `python run.py --extended` | `extended_native.jsonl`、`extended_example_levels.json` | `extended_summary.csv`、`table6-rows.tex` |
 
-逐表命令将重测记录写入 `results/table-编号/raw/`，核对成功后将表体写入同目录的 `tables/`。表 2 同时运行 Python 计数与 C++ 计时，其余三张表只需 CPython。可先用以下两条命令编译两个 C++ 基准并核对小规模输出。
+逐表命令将重测记录写入 `results/table-编号/raw/`，核对成功后将表体写入同目录的 `tables/`。表 2 同时运行 Python 计数与 C++ 计时，表 3–5 只需 CPython，详细版表 6 的 20 种子实验另用 C++17。可先用以下两条命令编译两个 C++ 基准并核对小规模输出。
 
 ```sh
 python src/benchmarks.py --smoke
@@ -143,4 +154,4 @@ python mundhra_trace.py
 
 脚本追踪 Mundhra 预印本算法 2.1 第 9 行。取 `X[i]=i`、`Y[j]=nj`，n 为 2、3、4、5 时，指针分别前移 4、14、33、64 次。脚本同时核对完整输出和闭式 `(n³+n−2)/2`。[对应预印本](https://arxiv.org/abs/2504.16393v1)
 
-代码和随附文档采用 [MIT 许可证](LICENSE)。
+实验代码与复现说明采用 [MIT 许可证](LICENSE)。论文详细版单列在 [supplement/](supplement/) 目录。

@@ -1,4 +1,4 @@
-"""Reproduce Tables 2--5, Figures 2--3, and the paired early-stop and native benchmarks."""
+"""Reproduce the manuscript and supplement tables, Figures 2--3, and the benchmark summaries."""
 import argparse
 import json
 import platform
@@ -19,7 +19,7 @@ from early_comparison import run as early_benchmarks
 from extend_row_timings import run as smaller_row_benchmarks
 from kernel_cpp_experiment import run as kernel_benchmarks
 from study_results import export as export_studies
-from extended_native import run as run_extended, summarize as summarize_extended
+from extended_native import run as run_extended, write_extended_tables
 from extra_cases import run as run_extra_cases, summarize as summarize_extra
 from comparison.compare import run as run_kernel_ab, write_summary as summarize_kernel_ab
 
@@ -137,7 +137,7 @@ def main():
             raw=Path(tmp)/"raw"
             run_extended(raw,False)
             checked=Path(tmp)/"summary"
-            summarize_extended(raw,checked/"extended_summary.csv")
+            write_extended_tables(raw,checked)
             publish_results(raw,checked,result/"extended")
         return
     if opt.table is not None:
@@ -147,7 +147,7 @@ def main():
         generate(archive,result/"tables_from_archive")
         summarize_integers(archive/"integer_baselines.jsonl", result/"tables_from_archive"/"integer_baselines.csv")
         export_studies(archive,result/"tables_from_archive")
-        summarize_extended(archive,result/"tables_from_archive"/"extended_summary.csv")
+        write_extended_tables(archive,result/"tables_from_archive",check_archive=True)
         summarize_extra(archive,result/"tables_from_archive"/"extra_summary.json")
         summarize_kernel_ab(ROOT/"comparison/raw/kernel_ab_pairs.jsonl", result/"tables_from_archive"/"kernel_ab_summary.json")
         print("Tables, figure data and paired timing summaries written to results/tables_from_archive.")
@@ -199,7 +199,7 @@ def main():
         export_studies(raw,tables)
         summarize_extra(raw,tables/"extra_summary.json")
         if include_cpp:
-            summarize_extended(raw,tables/"extended_summary.csv")
+            write_extended_tables(raw,tables)
             summarize_integers(raw/"integer_baselines.jsonl",tables/"integer_baselines.csv")
             summarize_kernel_ab(raw/"kernel_ab_pairs.jsonl", tables/"kernel_ab_summary.json")
         target=result/("full" if include_cpp else "counts")
