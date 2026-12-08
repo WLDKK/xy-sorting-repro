@@ -1,6 +1,6 @@
 # 小和集 X+Y 全输出排序的复现实验
 
-本仓库对应《比较加法模型下小和集 X+Y 的全输出排序算法》。两种算法都输出全部三元组 `(X[i] + Y[j], i, j)`，和值相等时按原下标对排序。v1.4.2 收录 C++17 与 CPython 实现、固定种子、原始计时和操作计数，以及投稿版表 2–5、详细版表 6 和图 2–3 的生成程序。第 5.2 节的整数排序对照另附逐次计时和中位数汇总。[本版压缩包与英文矢量原图](https://github.com/WLDKK/xy-sorting-repro/releases/tag/v1.4.2)
+本仓库对应《比较加法模型下小和集 X+Y 的全输出排序算法》。两种算法都输出全部三元组 `(X[i] + Y[j], i, j)`，和值相等时按原下标对排序。v1.4.3 收录 C++17 与 CPython 实现、固定种子、原始计时和操作计数，以及投稿版表 2–5、详细版表 6 和图 2–3 的生成程序。第 5.2 节的整数排序对照另附逐次计时和中位数汇总。[本版压缩包与英文矢量原图](https://github.com/WLDKK/xy-sorting-repro/releases/tag/v1.4.3)
 
 Reproducibility materials for *Full-output sorting of X+Y with small support in the comparison-addition model*. Run `python run.py --tables-only` to reconstruct the published values from the original logs. Run `python run.py --table 3` to regenerate and check the common-sample experiment, including the exact rational reference.
 
