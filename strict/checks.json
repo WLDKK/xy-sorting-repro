@@ -1,0 +1,116 @@
+{
+  "bm_sequences": 17842,
+  "examples": [
+    {
+      "R": 7356,
+      "S": 6648,
+      "T": 4,
+      "fields": 2,
+      "forest_rows": 163,
+      "input": "blocks",
+      "listed": 5578,
+      "marked": 57,
+      "marking_power": 4,
+      "n": 112,
+      "seed": 55,
+      "triples": 12544
+    },
+    {
+      "R": 9120,
+      "S": 6648,
+      "T": 2,
+      "fields": 2,
+      "forest_rows": 101,
+      "input": "blocks",
+      "listed": 9994,
+      "marked": 123,
+      "marking_power": 8,
+      "n": 112,
+      "seed": 55,
+      "triples": 12544
+    },
+    {
+      "R": 12132,
+      "S": 11674,
+      "T": 4,
+      "fields": 2,
+      "forest_rows": 385,
+      "input": "scales",
+      "listed": 28486,
+      "marked": 127,
+      "marking_power": 4,
+      "n": 256,
+      "seed": 55,
+      "triples": 65536
+    },
+    {
+      "R": 12830,
+      "S": 11674,
+      "T": 2,
+      "fields": 1,
+      "forest_rows": 250,
+      "input": "scales",
+      "listed": 50032,
+      "marked": 262,
+      "marking_power": 8,
+      "n": 256,
+      "seed": 55,
+      "triples": 65536
+    },
+    {
+      "R": 4846,
+      "S": 4336,
+      "T": 4,
+      "fields": 1,
+      "forest_rows": 385,
+      "input": "progressions",
+      "listed": 28486,
+      "marked": 127,
+      "marking_power": 4,
+      "n": 256,
+      "seed": 55,
+      "triples": 65536
+    },
+    {
+      "R": 5102,
+      "S": 4336,
+      "T": 2,
+      "fields": 1,
+      "forest_rows": 250,
+      "input": "progressions",
+      "listed": 50032,
+      "marked": 262,
+      "marking_power": 8,
+      "n": 256,
+      "seed": 55,
+      "triples": 65536
+    }
+  ],
+  "exceptional_prime_ranks": {
+    "257": [
+      19,
+      19
+    ],
+    "263": [
+      19,
+      20
+    ]
+  },
+  "outputs": {
+    "exhaustive": 811,
+    "forced_fallbacks": 12,
+    "forced_mark_sets": 336,
+    "rational": 100,
+    "skewed": 16
+  },
+  "structural": {
+    "bad_incidences": 278728,
+    "candidate_groups": 55474,
+    "exact_training_laws": 448,
+    "mark_sets": 68644,
+    "rank_and_weight_checks": 152100,
+    "support_pairs": 676,
+    "three_partners": 236,
+    "weight_three": 76
+  }
+}
