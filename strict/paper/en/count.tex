@@ -1,0 +1,134 @@
+\subsection{The rank added to the forest}\label{en-sec:rank}
+Fix $F$ and a prime $p$. To see what a forest edge buys us, temporarily set the marked variables to zero. A listed cell then reduces to its unmarked coordinate or to zero. A four-term equation on an edge identifies two coordinates or sets one coordinate to zero.
+
+Following the use of components to bound dimension after projection by Dvir, Saraf, and Wigderson~\cite{dsw}, take the subspace
+\[
+ W=\rowsp_{\Fp}(B)+\operatorname{span}_{\Fp}\{\mathbf e_i:i\in F\}.
+\]
+Write a bar for images in $\Fp^d/W$, and put $\overline{\mathbf e}_\star=0$. For every listed cell, $\overline{\mathbf v}_z=\overline{\mathbf e}_{g(z)}$. Endpoints of every forest edge have the same image, hence so do all vertices of each component. Place the marked labels in the component $D_\star$ of $\star$. We use the marked unit rows only in this quotient. The matrix $B$ stores the four-term equations.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  vert/.style={circle,draw=teal,fill=teal!6,minimum size=6.3mm,inner sep=0pt},
+  edge/.style={draw=teal,line width=.9pt},lab/.style={fill=white,inner sep=1.1pt,font=\footnotesize}]
+\begin{scope}[x=.70cm,y=.66cm]
+ \fill[teal!12] (0,3) rectangle (5,5);
+ \fill[teal!12] (0,0) rectangle (1,3);
+ \fill[teal!23] (0,3) rectangle (1,5);
+ \draw[gridline,thin,step=1] (0,0) grid (5,5);
+ \foreach \i/\a in {0/0,1/1,2/3,3/4,4/7}{
+   \node at (-.48,4.5-\i) {$X_{\i}$};
+   \node at (.5+\i,5.48) {$Y_{\i}$};
+   \foreach \j/\b in {0/0,1/1,2/3,3/4,4/7}{
+    \pgfmathtruncatemacro{\val}{\a+\b}
+    \node at (.5+\j,4.5-\i) {$\val$};
+   }
+ }
+ \foreach \i/\j in {2/4,4/2}{\draw[orange,line width=1pt,rounded corners=2pt] (\j+.06,4-\i+.06) rectangle (\j+.94,5-\i-.06);}
+ \draw[teal,line width=1pt] (0,0)--(1,0)--(1,3)--(5,3)--(5,5)--(0,5)--cycle;
+\end{scope}
+\draw[gridline] (4.06,-.05)--(4.06,3.7);
+\draw[gridline] (9.1,-.05)--(9.1,3.7);
+\foreach \a/\b in {4.85/8.27}{
+  \draw[edge] (\a,3.22)--node[lab]{1}(\b,3.22);
+  \node[vert] at (\a,3.22) {$\star$};
+  \node[vert] at (\b,3.22) {$Y_1$};
+  \draw[edge] (\a,1.80)--node[lab]{3}(6.02,1.80)--node[lab]{4}(7.13,1.80)--node[lab]{4}(\b,1.80);
+  \node[vert] at (\a,1.80) {$X_2$};
+  \node[vert] at (6.02,1.80) {$Y_2$};
+  \node[vert] at (7.13,1.80) {$Y_3$};
+  \node[vert] at (\b,1.80) {$X_3$};
+  \draw[edge] (\a,.38)--node[lab]{7}(\b,.38);
+  \node[vert] at (\a,.38) {$X_4$};
+  \node[vert] at (\b,.38) {$Y_4$};
+}
+\node[align=center] at (11.60,3.21) {$\overline{\mathbf e}_{Y_1}=0$};
+\node at (11.60,2.43) {$\overline{\mathbf e}_{X_2}=\overline{\mathbf e}_{Y_2}=u$};
+\node at (11.60,1.78) {$\overline{\mathbf e}_{X_4}=\overline{\mathbf e}_{Y_4}=v$};
+\draw[orange!65] (9.70,1.30)--(13.48,1.30);
+\node[black] at (11.60,.84) {$\overline{\mathbf v}_{(2,4)}=u+v$};
+\node[black] at (11.60,.27) {$\overline{\mathbf v}_{(4,2)}=v+u$};
+\node at (1.61,-.59) {\lang{(a) Marked rows and column}{(a) 标记的行与列}};
+\node at (6.55,-.59) {\lang{(b) Forest edges by sum}{(b) 森林及各边对应的和值}};
+\node at (11.60,-.59) {\lang{(c) Cancellation in the quotient}{(c) 商空间中的抵消}};
+\end{tikzpicture}
+\cnenfigcaption{由标记行列构造森林. 两个方框内的格均未参加初次排序.}{Building the forest. Neither outlined cell belongs to the initial sort.}
+\label{en-fig:forest}
+\end{figure}
+
+
+In Figure~\ref{en-fig:forest}, take $X=Y=(0,1,3,4,7)$ and mark $X_0,X_1,Y_0$. Of the four cells of sum 4, the initial sort includes $(0,3),(1,2),(3,0)$ and omits $(2,1)$. The three listed cells have unmarked endpoints $Y_3,Y_2,X_3$. This run adds two edges from $Y_3$. The sum 3 also links $X_2$ to $Y_2$. Let $u$ be the common image of the unit rows in this component, and $v$ that of the component containing $X_4,Y_4$. The outlined cells have difference $(u+v)-(v+u)=0$ in the quotient.
+
+Consider any nontrivial equality $s(z)=s(w)$. A component appearing once on each side cancels in the difference row. Call a component small if it is distinct from $D_\star$ and has fewer than $T$ labels. We distinguish two types of exceptional equalities.
+\begin{enumerate}
+ \item Some label $v$ outside $D_\star$ is connected to neither of the two labels on the other side of the equation. We call this particular $v$ a witness.
+ \item A small component contains at least three of the four labels.
+\end{enumerate}
+An equality may have both types. All remaining equalities, including the zero difference, are ordinary. Let $\delta(F)$ be the probability that one draw as in Section~\ref{en-sec:batch} gives an exceptional equality.
+
+\begin{lemma}[Rank increment and sampling]\label{en-lem:rank}
+Over any prime field, adding all ordinary rows to $B$ increases its rank by at most $r(F)=|F|+\lfloor d/T\rfloor$. If $c$ is one fresh difference row drawn independently by the same rule after the $d$ training draws, then
+\begin{equation}\label{en-eq:coverage}
+   \Pr[c\notin\rowsp_{\Fp}(A)\mid F,p]\le\delta(F)+\frac{r(F)}{d+1}.
+\end{equation}
+\end{lemma}
+\begin{paperproof}
+Zero rows do not change rank. In any other ordinary row a small component that occurs must occur once on each side. Occurrences on just one side would give type 1, and three or more would give type 2. Thus small components cancel in the quotient, and $D_\star$ contributes zero. At most $\lfloor d/T\rfloor$ components remain, each contributing at most one dimension. Lifting back the marked unit rows costs at most $|F|$ more dimensions.
+
+Stack the $d+1$ draws in their original positions below $B$. Among ordinary positions, flag those whose deletion lowers the rank of the entire stack. Their rows are independent modulo the row space of $B$, since a dependence would express one row in terms of $B$ and the others. At most $r(F)$ positions are flagged. Conditional on $F,p$, exchangeability~\cite{r13} gives probability at most $r(F)/(d+1)$ that the last position is flagged. Adding the probability that it is exceptional gives~\eqref{en-eq:coverage}. The probability averages over the training draws as well as the fresh draw.
+\end{paperproof}
+
+Using just the number of columns to bound the rank increment would give $d/(d+1)$ for the second term of~\eqref{en-eq:coverage}. With the forest, $\E|F|=d/T$ makes its expectation less than $2/T$. To bound the first term, we exploit the fact that a sum of larger multiplicity gives more equations but a smaller probability for each specific one.
+
+\subsection{Counting exceptional equalities with weights}\label{en-sec:weight}
+For distinct $z,w$ in $C_s$, adding the probabilities of the two orders of selection gives $2/(Pm_s)$. Regard the equality $e$ as unordered and give it weight $w_e=2/m_s\le1$. The total weight in a class is exactly $\binom{m_s}{2}2/m_s=m_s-1$, the number of redundant cells. The exceptional equalities have total weight $P\delta(F)$.
+
+\begin{lemma}[Weight of exceptional equalities]\label{en-lem:weight}
+For independent marks of probability $1/T$,
+\begin{equation}\label{en-eq:weight}
+                   P\,\E_F\delta(F)\le 3dT^3+\frac{dT^2}{4}.
+\end{equation}
+\end{lemma}
+\begin{paperproof}
+\proofguide{Type 1.} Fix a possible witness $v$. Orient an equality it witnesses with the cell containing $v$ on the left. Using labels for their coordinate values, write it uniquely as
+\[
+                           v+\alpha=u+\beta,
+\]
+where $u$ is on the same axis as $v$ and $\alpha,\beta$ are on the other axis. Put $D_e=\{\alpha,u,\beta\}$. Marking all three in addition to $F$ would connect $v$ to $\star$, since the left cell would map to $v$ and the right one to $\star$. Map $(F,e)$ to $G=F\cup D_e$. For fixed $v,G$ call $e$ a candidate if it has a preimage witnessed by $v$.
+
+\proofguide{Crossing property.} For candidates $e_i,e_j$ with $\alpha_i\ne\alpha_j$,
+\begin{equation}\label{en-eq:cross}
+                \alpha_i=\beta_j\quad\text{or}\quad\alpha_j=\beta_i.
+\end{equation}
+Suppose both identities fail. The sets $D_{e_i},D_{e_j}$ can then intersect only at a shared $u$ or a shared $\beta$. Sharing both would force $\alpha_i=\alpha_j$. Take a preimage $F_i$ for $e_i$. Since $D_{e_j}\subseteq G=F_i\cup D_{e_i}$, every label of $D_{e_j}\setminus D_{e_i}$ belongs to $F_i$. If all of $D_{e_j}$ is marked, the equality $e_j$ connects $v$ to $\star$. Otherwise the only unmarked label in $D_{e_j}$ is the shared $u_i$ or $\beta_i$. In this case $e_j$ connects $v$ to that label. In either case $v$ cannot witness $e_i$ under $F_i$, proving~\eqref{en-eq:cross}.
+
+\proofguide{Weight for fixed $v,G$.} Group the candidates by $\alpha$. Since $v+\alpha$ fixes the sum $s$, there are at most $m_s-1$ choices of the other cell. Each group's total weight is at most $2(m_s-1)/m_s<2$. For any two groups, one must have every $\beta$ equal to the other group's $\alpha$. Otherwise choose a counterexample in each group to contradict~\eqref{en-eq:cross}. The group with this property is a singleton, since $v,\alpha,\beta$ determine $u$. Its unique $\beta$ also determines the other group.
+
+Let there be $h$ groups, $t$ of which are singletons. Assign each pair of groups to a singleton satisfying the property above. No singleton can receive two different pairs. Thus $\binom h2\le t\le h$, so $h\le3$ and
+\[
+                    \sum_e w_e\le2(h-t)+t\le2h-\binom h2\le3.
+\]
+
+\proofguide{Probability of preimages.} Let $\mu(F)$ be the probability of marking exactly $F$. Every preimage for given $G,e$ has $F=G\setminus J$ for some $J\subseteq D_e$. Unmarking one label multiplies its probability by $T-1$. Hence
+\[
+ \sum_{F:\,F\cup D_e=G}\mu(F)
+ \le \mu(G)\sum_{J\subseteq D_e}(T-1)^{|J|}=T^3\mu(G).
+\]
+Multiply by $w_e$, sum over candidates for this $G$, and then over $G$. The expected weight witnessed by a fixed $v$ is at most $3T^3$. Counting once for each actual witness counts every type 1 equality at least once. The resulting upper bound is $3dT^3$.
+
+\Needspace{7\baselineskip}
+\proofguide{Type 2.} Let a small component contain $x,y$ labels from the two axes, with $c=x+y\ge3$. Choose two labels from one axis and one from the other. Specifying which of the first two shares a side with the third determines the fourth coordinate. The values on its axis are distinct, so the number of equalities is at most
+\[
+           2\binom{x}{2}y+2\binom{y}{2}x=xy(c-2)\le cT^2/4.
+\]
+Each has weight at most one. Summing over small components gives at most $dT^2/4$, completing~\eqref{en-eq:weight}.
+\end{paperproof}
+
+\begin{example}[Candidate weight three]\label{en-ex:tight}
+Take $X=(-1,0,2)$ and $Y=(0,1,2)$, using values as subscripts in this example. Let $v=X_0$ and let $G$ contain every label except $v$. Consider
+\[
+ X_0+Y_0=X_{-1}+Y_1,\qquad X_0+Y_1=X_{-1}+Y_2,\qquad X_0+Y_2=X_2+Y_0.
+\]
+For each equality take $F=G\setminus D_e$. In order these sets are $\{X_2,Y_2\}$, $\{X_2,Y_0\}$, and $\{X_{-1},Y_1\}$. In each resulting forest $v$ is connected neither to $\star$ nor to a label on the right of the corresponding equality. All three are candidates. Each sum occurs twice, so each equation has weight one.
+\end{example}

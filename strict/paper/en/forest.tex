@@ -1,0 +1,97 @@
+\section{Reducing the final sort using selected rows and columns}
+How soon two tied cells meet in a balanced tree depends on their positions. We first illustrate the effect of transposition, then construct an input on which neither orientation helps.
+
+\begin{example}[The cost of choosing an axis]
+Let $n=4^k$ for an integer $k\ge1$, $g=\sqrt n$, $X_i=i$, and $Y_j=gj$. The sums form an interval of $n+g(n-1)$ integers. With $X$ indexing the rows, any $g$ consecutive row indices have distinct residues modulo $g$. Thus the first $\log_2 g$ merge levels each read all $N$ records. With $Y$ indexing the rows, a block of $b$ consecutive rows has an interval of $n+g(b-1)$ sums. Summing the per-level bound $N/b+ng$ over $b=1,2,4,\ldots,n$ gives $O(N+ng\log n)=O(N)$. Bucketing by sum rank in original row-major order restores the required tie order in linear time.
+
+Now put both kinds of coordinates on both axes. Take $m=4^k$, $n=2m$, $g=\sqrt m$, and $\tau=4m^2$. Let $X=Y$ be the increasing enumeration of
+\[
+              \{0,\ldots,m-1\}\cup\{\tau+gj:0\le j<m\}.
+\]
+The two within-part sumsets each have size $2m-1$. The cross sums form an interval of $m+g(m-1)$ integers. All three sets are disjoint, so $S=5m-2+g(m-1)=\Theta(n^{3/2})$. In the first $m$ rows, any block of at most $g$ consecutive rows has distinct residues modulo $g$. Its entries in the last $m$ columns are therefore all distinct. The first $\log_2 g$ levels each process at least $m^2=N/4$ records. Since $X=Y$, Algorithm~1 takes $\Omega(N\log n)$ time in either orientation.
+\end{example}
+
+On this family many ties are invisible within the lower levels of the tree. Sorting a few rows and columns together can reveal ties between distant cells. Turkcan~\cite{turkcan} also sorts selected rows and columns, to locate block centers. We use equalities between adjacent entries of the sorted list.
+
+\subsection{From repeated sampling to a single batch}
+Let $R$ be the number of representatives entering the final sort. At least $S$ are necessary. Even a comparison sort spends only $O(N)$ expected additional time on the excess if $\E(R-S)=O(N/\log n)$. This is the target for sampling.
+
+One could simply sample equal-sum pairs and write each equality as a linear relation on four coordinates. At most $2n$ constraints can be independent. But $O(n)$ draws may keep returning the same common relations. Using the column count alone to bound the probability that a fresh equation escapes the sample span gives only a constant bound.
+
+We first choose equations from a partial grid so that most other equations add far less than the full column dimension to their rank. A single batch then suffices to learn much of this residual space. We measure the equations left out by their probability under the sampling rule. Section~\ref{en-sec:rank} bounds the rank increment, and Section~\ref{en-sec:weight} bounds the total weight of exceptional equations.
+
+\subsection{Cell vectors and the forest of equalities}\label{en-sec:partial}
+Collapse each run of identical entries on each axis, retaining maps $\xi,\eta$ from original positions to the corresponding labels. The row labels $U$ and column labels $V$ are disjoint even when values on opposite axes coincide. Write
+\[
+ a=|U|,\quad b=|V|,\quad d=a+b\le2n,\quad
+ \G=U\times V,\quad P=ab\le N.
+\]
+Number the cells in row-major order. Retain an original position for each label so that we can compare cells by~\eqref{en-eq:test}. Denote the sum of cell $z$ by $s(z)$, the set of cells of sum $s$ by $C_s$, and its size by $m_s$. Each row and column is now strictly increasing. Thus $C_s$ is a matching between $U$ and $V$.
+
+Index columns of our linear systems by $U$ followed by $V$. With $\mathbf e_i$ the unit row for label $i$, define the \emph{cell vector} of $z=(i,j)$ as
+\[
+                         \vz=\mathbf e_i+\mathbf e_j\in\mathbb Z^d.
+\]
+If $x$ is the column of real coordinates, $\vz x=s(z)$. A tie between $z$ and $w$ gives $(\vz-\vw)x=0$. For $z\ne w$ the difference row has four nonzeros, two $+1$ and two $-1$. We store it with the lower-numbered cell first.
+
+\proofguide{Selecting rows and columns.} Set $T=2^{\lceil(\log_2 n)/4\rceil}$. Mark each label independently with probability $1/T$ and write $F$ for the marked set. In each row, list the whole row if marked and only the marked columns otherwise. This lists in row-major order precisely the cells $\G_F$ with at least one marked endpoint. Each cell is listed with probability $2/T-1/T^2$, so
+\begin{equation}\label{en-eq:partial}
+                     \E|\G_F|=P(2/T-1/T^2).
+\end{equation}
+Stably sort the listed cells by sum.
+
+\proofguide{Selecting equations.} Use the unmarked labels and one extra vertex $\star$. Assign a listed cell $z$ to $g(z)$, its unmarked endpoint if there is one, and to $\star$ if both endpoints are marked. Within each equal-sum run, let $w$ be the first cell. For every other cell $z$ in the run, if $g(w)$ and $g(z)$ are in different components, join them and append the full row $\vw-\vz$ to a matrix $B$.
+
+Each edge reduces the component count by one, so this forest has at most $d$ edges. All the vertices of a run end up connected. For instance, mark $X_1$ and $Y_1$ in Figure~\ref{en-fig:equalities}. The two cells of sum 1 join $X_0$ to $Y_0$, and those of sum 4 join $X_2$ to $Y_2$. In variables $x_i,y_j$ for the respective axes, the retained equations are
+\[
+             x_0+y_1=x_1+y_0,\qquad x_1+y_2=x_2+y_1.
+\]
+Their sum gives $x_0+y_2=x_2+y_0$. Thus the two cells on the dashed line must receive identical fingerprints, even though neither took part in the initial sort.
+
+\subsection{Sampling equal-sum cells and grouping by fingerprints}\label{en-sec:batch}
+Draw $z$ uniformly from all of $\G$, then $w$ uniformly from $C_{s(z)}$, allowing $w=z$. Repeat independently $d$ times, independently also of the marks. These $d$ draws form one batch. Append their difference rows to $B$, dropping zero and duplicate rows to obtain $A$ with at most $2d$ rows.
+
+To find $C_{s(z)}$, scan from the upper right corner. If the current sum is too small, the remaining entries in its row are also too small, so move down. If it is too large, move left. On a match, record the cell and move both down and left, since neither axis can contain a second match in the same row or column. Each scan visits at most $d$ cells. Sorting the sampled targets by sum lets repeated targets share a scan while keeping the partner draws independent.
+
+For a prime $p$, take a column $f$ over $\Fp$ satisfying $Af=0$. One fingerprint component of $z=(i,j)$ is
+\[
+                           \vz f=(f_i+f_j)\bmod p.
+\]
+If $\vz-\vw$ lies in the row space of $A$ over this field, $z,w$ agree in this component. One kernel vector thus makes use of all linear combinations of the sampled equations simultaneously.
+
+Compare every cell of each fingerprint group to its first cell. If all groups pass, retain one representative per group. Otherwise draw a fresh prime and kernel vector and refine the groups with the new component. All components use the same matrix $A$. We stop after at most eight.
+
+\begin{paperalgorithm}{ForestKernelSort}{en-alg:fingerprint}
+\noindent\textbf{Input} Length $n$ and the oracle in~\eqref{en-eq:test}. \quad\textbf{Output} All pairs ordered by $(X_i+Y_j,i,j)$.\par\nopagebreak
+\begin{algorithmic}[1]\paperlinenumbers
+\STATE Deduplicate both axes, retaining $\xi,\eta$. Set $d=|U|+|V|$ and $T=2^{\lceil(\log_2 n)/4\rceil}$.
+\STATE Mark each label independently with probability $1/T$. Stably sort $\G_F$ by sum. Initialize the forest and $B$ with no edges or rows.
+\FOR{each noninitial cell $z$ in each equal-sum run with first cell $w$}
+ \IF{$g(z)$ and $g(w)$ are in different components}
+  \STATE Join the components and append $\vw-\vz$ to $B$.
+ \ENDIF
+\ENDFOR
+\STATE Set $A\gets B$.
+\FOR{$k=1,\ldots,d$}
+ \STATE Draw $z$ uniformly from $\G$. Find its class by staircase search. Draw $w$ uniformly in that class and append the difference row in increasing cell order to $A$.
+\ENDFOR
+\STATE Remove zero and duplicate rows. Give each cell an empty fingerprint and make it its own representative.
+\STATE Put $H=2^{\max\{7,\,2(1+\lfloor\log_2 n\rfloor)\}}$.
+\FOR{$h=1,\ldots,8$}
+ \STATE Draw $p$ uniformly from primes in $[H,2H)$, independently with replacement. Run Algorithm~\ref{en-alg:kernel} for $f\in\ker_{\Fp} A$.
+ \STATE Append $\vz f\bmod p$ to each fingerprint. Stably radix-sort by this component.
+ \STATE Group consecutive equal prefixes of length $h$. Compare every member's sum to the first in its group.
+ \IF{every group passes}
+  \STATE Represent each group by its smallest cell number and exit the loop.
+ \ENDIF
+\ENDFOR
+\STATE Sort representatives by sum and assign consecutive ranks, giving ties the same rank.
+\FOR{each original pair $(i,j)$ in row-major order}
+ \STATE Append $(i,j)$ to the bucket for the rank of the representative of $(\xi[i],\eta[j])$.
+\ENDFOR
+\STATE Emit the buckets in rank order.
+\end{algorithmic}
+\end{paperalgorithm}
+
+If all eight checks fail, Algorithm~\ref{en-alg:fingerprint} retains all $P$ cells. Even when a prefix passes, one sum may occupy several groups. To estimate their number we first bound the probability that a fresh difference row falls outside the row space of $A$.
+\FloatBarrier

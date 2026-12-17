@@ -1,0 +1,27 @@
+\Needspace{12\baselineskip}
+\subsection{运行时间的高概率界}\label{zh-sec:tail}
+
+定理~\ref{zh-thm:main} 的时间界中，写出结果本身就需要 $N$ 步. 要估计一次运行超出这一量级的概率，可以把工作量分开计算. 例如，收尾时每个和值至少占一个代表，只有多出的 $R-S$ 个代表会使排序规模超过 $S$.
+
+\begin{corollary}[时间上界的尾概率]\label{zh-cor:tail}
+记算法~\ref{zh-alg:fingerprint} 的运行时间为 $\tau$. 存在与输入无关的常数 $C$，使得
+\begin{equation}\label{zh-eq:tail}
+  \Pr\{\tau>C(N+S\log n)\}=O(n^{-1/4}\log n).
+\end{equation}
+对任意给定的常数 $c>0$，用常数个独立副本即可使运行时间以至少 $1-n^{-c}$ 的概率为 $O_c(N+S\log n)$，同时保持同阶的期望时间和 $O_c(N)$ 的最坏空间.
+\end{corollary}
+
+\begin{paperproof}
+记 $U_{\rm rnd}$ 为所有随机数的生成费用，包括拒绝后重抽及抽素数时的全部试除. 由引理~1 和引理~\ref{zh-lem:kernel}，$\E U_{\rm rnd}=O(n\log n)$. 给定抽出的数之后，阶梯扫描、八个分量以内的稀疏运算、分组核验及按秩输出都各有 $O(N)$ 的确定性上界. 对列出的格和剩余代表均采用归并排序. 因此有常数 $C_0,C_1$ 使每次终止运行都满足
+\[
+ \tau\le C_0(N+S\log n)+Z,\qquad
+ Z=C_1(M_F+R-S)\log n+U_{\rm rnd}.
+\]
+这里 $M_F=|\G_F|$，$R\ge S$，故 $Z\ge0$. 由式~\eqref{zh-eq:partial} 和引理~\ref{zh-lem:reps}，$\E Z=O(n^{7/4}\log n)$. 取 $C=C_0+1$，超时必有 $Z>N$. 对 $Z$ 用 Markov 不等式即得式~\eqref{zh-eq:tail}.
+
+取整数 $k>4c$，为 $k$ 个独立副本各备一份工作区，轮流让每个副本执行一步，取最先完成的副本的结果. 每份输出先写入各自的缓冲区，最后只需再用 $O(N)$ 时间写出获选的结果. 若有任一副本在 $C(N+S\log n)$ 步内完成，交错执行就只需 $O(k(N+S\log n))$ 步. 由独立性，所有副本都超时的概率至多为
+\[
+        \bigl(O(n^{-1/4}\log n)\bigr)^k=o(n^{-c}).
+\]
+对有限个较小的 $n$，增大时间界中的常数即可. 交错执行的步数至多为第一个副本独自运行步数的 $k$ 倍，故期望时间界也成立. 各副本均按原算法核验，选择最先完成者不需要知道 $S$，也不影响输出次序.
+\end{paperproof}

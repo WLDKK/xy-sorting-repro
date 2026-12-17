@@ -1,0 +1,77 @@
+\section{Deterministic balanced row merging}
+\subsection{Merging blocks of rows}
+Link the consecutive occurrences of a sum in one row into a list in increasing column order. A record holds the head and tail of a list. To compare records, compare their head cells. When two records tie, linking the left tail to the right head concatenates the lists in constant time.
+
+\begin{paperalgorithm}{DeterministicRowTreeSort}{en-alg:rowmerge}
+\noindent\textbf{Input} Length $n$ and the oracle in~\eqref{en-eq:test}. \quad\textbf{Output} All pairs ordered by $(X_i+Y_j,i,j)$.\par\nopagebreak
+\begin{algorithmic}[1]\paperlinenumbers
+\FOR{$i=0,\ldots,n-1$}
+ \STATE Scan row $i$ left to right. Store one $(\mathrm{head},\mathrm{tail})$ record per equal-sum run.
+\ENDFOR
+\STATE Use the lists of records as leaves.
+\WHILE{more than one block remains}
+ \FOR{each disjoint pair of adjacent blocks, from left to right}
+   \WHILE{both lists have unread records}
+     \IF{the head sums are equal}
+       \STATE Link the left tail to the right head, append $(\mathrm{head}_L,\mathrm{tail}_R)$ to the parent, and advance both lists.
+     \ELSE
+       \STATE Append the smaller head record and advance its list.
+     \ENDIF
+   \ENDWHILE
+   \STATE Append the remaining records to the parent.
+ \ENDFOR
+ \STATE Pass any unpaired block through unchanged. Release merged child arrays, retaining the index lists.
+\ENDWHILE
+\FOR{each record at the root in order of increasing sum}
+ \STATE Emit the pairs on its index list.
+\ENDFOR
+\end{algorithmic}
+\end{paperalgorithm}
+\FloatBarrier
+
+\subsection{Bounds by row incidence and by support}
+\begin{theorem}[Balanced row merging]\label{en-thm:row}
+Let $r_v$ be the number of rows in which the sum $v$ occurs. Algorithm~1 solves full-output sorting in $O(N)$ space. Its worst-case time satisfies both bounds
+\[
+      O\left(N+\sum_v r_v\log(n/r_v)\right)
+      \qquad\text{and}\qquad
+      O\bigl(N[1+\log_2(1+S/n)]\bigr).
+\]
+For $S=O(n)$ the worst-case time is $\Theta(N)$, and for $S=n^{1+o(1)}$ it is $o(N\log n)$.
+\end{theorem}
+\begin{paperproof}
+Each leaf has one record per sum and lists tied pairs in column order. All rows of a left child precede all rows of its right sibling. Concatenating in that order preserves lexicographic tie order, so the records at the root give exactly the required output.
+
+Building the leaves and writing the result each visit $N$ index nodes. A parent array needs at most the sum of the two child lengths in capacity. Unused storage need not be cleared, and carrying a block costs one pointer transfer. Each level costs at most a constant times the number of blocks plus the records read. Releasing child arrays after each level gives $O(N)$ space including the lists.
+
+At level $\ell$ above the leaves, starting at $\ell=0$, there are $b_\ell=\lceil n/2^\ell\rceil$ nonempty blocks. Sum $v$ occupies at most $\min(r_v,b_\ell)$ records. Put $j_v=\lceil\log_2(n/r_v)\rceil$. Using $r_v$ through level $j_v$ and $b_\ell\le 2n/2^\ell$ thereafter gives
+\[
+ \sum_{\ell=0}^{\lceil\log_2 n\rceil}\min(r_v,b_\ell)
+ \le (j_v+1)r_v+2n\sum_{\ell>j_v}2^{-\ell}
+ \le (j_v+3)r_v.
+\]
+There are $O(n)$ blocks in total. Summing over $v$ and including the two traversals gives the first bound.
+
+Alternatively, each block has at most one record per sum, so a level has at most $\min(N,b_\ell S)$ records. Put $\ell_0=\lceil\log_2(1+S/n)\rceil$. The levels up to $\ell_0$ contribute at most $(\ell_0+1)N$ records. The remainder contribute at most
+\[
+   \sum_{\ell=\ell_0+1}^{\lceil\log_2 n\rceil} b_\ell S
+   \le 2nS\sum_{\ell>\ell_0} 2^{-\ell}=2nS\,2^{-\ell_0}<2N.
+\]
+This gives the second bound. Writing all pairs requires $\Omega(N)$ time.
+\end{paperproof}
+
+\Needspace{9\baselineskip}
+\subsection{Unknown outliers}
+A few outliers can greatly increase the number of distinct sums. We can charge the cells they affect separately.
+
+\begin{corollary}[Outliers]\label{en-cor:outlier}
+Delete at most $k$ coordinates per array and let $S_0$ count the distinct sums remaining. For every such choice Algorithm~1 on the full input takes
+\[
+               O\bigl(N[1+\log_2(1+S_0/n)]+kn\log n\bigr)
+\]
+time. It need not know $k$ or the positions. If some choice has $S_0=O(n)$ and $k=O(n/\log n)$, the worst-case time is $\Theta(N)$.
+\end{corollary}
+\begin{paperproof}
+A record whose list meets the retained submatrix has one of its $S_0$ sums. At level $\ell$ there are at most $\min(N,b_\ell S_0)$ such records. Summing as in Theorem~1 gives the first term. Every other list contains only cells from deleted rows or columns. There are at most $2kn$ such cells in total and the lists at one level are disjoint. They add at most $2kn$ records per level over $O(\log n)$ levels.
+\end{paperproof}
+\FloatBarrier

@@ -1,0 +1,67 @@
+\subsection{Sampling a kernel vector over a finite field}\label{en-sec:kernel}
+Every kernel vector preserves the equalities in the row span. To separate different sums we also need control over the distribution of the vector. We construct a projection onto the kernel using Wiedemann's scalar Krylov method~\cite{r14} with diagonal preconditioning on both sides~\cite{r15}. The general sparse solver of Fischer and Schmidt~\cite[Theorem~4.1]{fs} assumes that the field size exceeds the fourth power of the number of equations. Here the system is homogeneous with at most $2d$ four-term rows, and primes of order $n^2$ suffice.
+
+\begin{lemma}[Verified kernel sampling]\label{en-lem:kernel}
+Let $A$ have $d$ columns and $r'\le 2d$ nonzero difference rows. Set $H=2^{\max\{7,\,2(1+\lfloor\log_2 n\rfloor)\}}$. Sampling a prime $p$ uniformly from $[H,2H)$ takes $O(n\log n)$ expected time. Given $A,p$, we can return $f\in\Fp^d$ satisfying $Af=0$ in $O(d^2+d\log p)$ expected time. There is an event of probability at least $1-4d/p$ conditional on which $f$ is uniform on $\ker_{\Fp} A$. Excluding the shared integer tables, sampling the prime takes $O(1)$ space and sampling the kernel vector takes $O(d+r')$ space.
+\end{lemma}
+
+\begin{paperalgorithm}[A,p]{SparseKernelVector}{en-alg:kernel}
+\noindent\textbf{Input} Sparse $r'\times d$ matrix $A$, prime $p$. \quad\textbf{Output} A verified $f\in\ker_{\Fp} A$.\par\nopagebreak
+\begin{algorithmic}[1]\paperlinenumbers
+\IF{$A$ has no nonzero rows}
+  \STATE Return a uniform vector in $\Fp^d$.
+\ENDIF
+\STATE Draw all diagonal entries of $D_1,D_2$ independently and uniformly. Set $M=D_2A^\top D_1A$ implicitly.
+\STATE Draw independent uniform $u,\omega\in\Fp^d$. Set $y=\omega$.
+\FOR{$j=0,\ldots,2d-1$}
+ \STATE Record $s_j=u^\top y$. If $j+1<2d$, apply the factors in turn to obtain $y\gets My$.
+\ENDFOR
+\STATE Run Berlekamp--Massey on $s_0,\ldots,s_{2d-1}$ for the shortest order $\ell$ and connection polynomial $C(t)$.
+\STATE Set $\widehat m(t)=t^\ell C(1/t)$.
+\IF{$\widehat m(0)\ne0$ or the coefficient of $t$ vanishes}
+ \STATE Return the zero vector.
+\ENDIF
+\STATE Draw a fresh uniform $\omega'\in\Fp^d$ and put $\widehat h(t)=\widehat m(t)/t$.
+\STATE Compute $f=\widehat h(M)\omega'/\widehat h(0)$ by Horner's rule.
+\STATE Return $f$ if $Af=0$ and zero otherwise.
+\end{algorithmic}
+\end{paperalgorithm}
+
+\begin{paperproof}
+\proofguide{Choosing a prime.} Since $H$ is a power of two, a uniform odd candidate in $[H,2H)$ takes $\log_2(H/2)$ fair bits. Trial division up to the square root takes $O(n)$ steps. By the prime number theorem the fraction of odd candidates that are prime is $\Omega(1/\log n)$. Independent rejection sampling takes $O(\log n)$ trials in expectation and returns a uniform prime.
+
+\proofguide{Preserving the kernel.} If $A$ has no nonzero row, its kernel is the entire space and Lemma~1 gives a uniform vector in $O(d\log p)$ expected time. Otherwise put $\rho=\rk_{\Fp}A$. Every row has the form $(\mathbf e_i-\mathbf e_{i'})+(\mathbf e_j-\mathbf e_{j'})$, with $i,i'\in U$ and $j,j'\in V$. The nonzero vector
+\[
+ w_0=\Bigl(\underbrace{1,\ldots,1}_{a},\ \underbrace{-1,\ldots,-1}_{b}\Bigr)^\top
+\]
+is orthogonal to each row. The entries $\pm1$ stay nonzero, so $1\le\rho\le d-1$.
+
+Choose diagonal matrices $D_1$ of size $r'$ and $D_2$ of size $d$, with all diagonal entries independent and uniform in $\Fp$, including zero. A product by $M=D_2A^\top D_1A$ takes $O(d+r')$ field operations by applying its factors. By the principal minor expansion and Cauchy--Binet, the coefficient of $t^{d-\rho}$ in $\det(tI-M)$ is, up to sign,
+\[
+ Q(D_1,D_2)=\sum_{|I|=|J|=\rho}\det(A_{J,I})^2
+     \prod_{i\in I}(D_2)_{ii}\prod_{j\in J}(D_1)_{jj}.
+\]
+At least one rank minor is nonzero and different pairs $(I,J)$ give different monomials. Thus $Q$ is nonzero of degree $2\rho$. Write $\mathcal E_1=\{Q\ne0\}$. Schwartz--Zippel gives $\Pr[\mathcal E_1^c\mid A,p]\le2\rho/p$.
+
+Since $\ker A\subseteq\ker M$, the geometric multiplicity of zero is at least $d-\rho$. On $\mathcal E_1$ its algebraic multiplicity is at most $d-\rho$. Both are therefore $d-\rho$. It follows that $\ker M=\ker A$ and that $t$ divides the minimal polynomial $m_M$ exactly once. Write $m_M(t)=t h(t)$ with $h(0)\ne0$. Since $\rk M=\rho\ge1$, $M$ is nonzero and $\deg m_M\ge2$.
+
+\proofguide{Recovering the minimal polynomial.} Choose independent uniform vectors $u,\omega$ in $\Fp^d$ and generate $s_j=u^\top M^j\omega$ for $0\le j<2d$ by sparse products in $O(d(d+r'))$ steps. Berlekamp--Massey~\cite{r16} takes $O(d^2+d\log p)$ steps and returns the shortest order $\ell\le d$ and coefficients satisfying
+\[
+                 s_i+\sum_{j=1}^{\ell} c_js_{i-j}=0\qquad(\ell\le i<2d).
+\]
+For $C(t)=1+\sum_{j=1}^{\ell} c_jt^j$ form $\widehat m(t)=t^\ell C(1/t)$. Reversing at order $\ell$ preserves the factor $t^{\ell-\deg C}$. For example, $1,0,0,\ldots$ has order one and $C=1$, so $\widehat m=t$.
+
+The residual sequence $u^\top M^j\widehat m(M)\omega$ starts with $2d-\ell\ge d$ zeros and satisfies the characteristic recurrence of $M$. Thus it vanishes identically. The remainder on dividing $m_M$ by $\widehat m$ annihilates the same scalar sequence. Making a nonzero remainder monic would give a recurrence of lower order. Hence $\widehat m\mid m_M$.
+
+If the divisor is proper, then $\widehat m\mid m_M/g$ for some irreducible factor $g$. Thus $m_M/g$ annihilates the sequence and in particular $u^\top B_g\omega=0$ for $B_g=(m_M/g)(M)$. For fixed $M,g$ this matrix is nonzero by minimality. The probability that $B_g\omega=0$ is at most $1/p$. Conditional on any nonzero $B_g\omega$, the probability that $u$ is orthogonal to it is $1/p$. A union bound over at most $d$ factors gives
+\[
+                   \Pr[\widehat m\ne m_M\mid M]\le 2d/p.
+\]
+Let $\mathcal E_2=\{\widehat m=m_M\}$.
+
+\proofguide{Projection and cost.} When $\widehat m(0)=0$ and the linear coefficient $\gamma_1$ is nonzero, put $\widehat h=\widehat m/t$. Apply $\widehat h(M)/\gamma_1$ to a fresh uniform vector $\omega'$ using at most $d$ sparse products. Check $Af=0$ row by row. Return zero if the polynomial conditions or the final check fail.
+
+On $\mathcal E_1\cap\mathcal E_2$, $\Pi=h(M)/h(0)$ maps into $\ker M$ because $Mh(M)=0$, and acts as the identity on that kernel. All fibers of this projection are cosets of $\ker\Pi$. The two events are independent of the fresh vector, so $\Pi\omega'$ is uniform on $\ker M=\ker A$ conditional on their intersection. The probability of the complement is at most $(2\rho+2d)/p\le4d/p$.
+
+The products and recurrence use $O(d^2)$ field additions and multiplications and $O(d)$ inversions. The random vectors and diagonal entries take $O((d+r')\log p)$ expected steps by Lemma~1. Since $r'\le2d$, the total is $O(d^2+d\log p)$ in expectation. Storing the sparse rows, working vectors, and scalar sequence takes $O(d+r')$ space.
+\end{paperproof}

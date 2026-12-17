@@ -1,0 +1,59 @@
+\subsection{稀疏有限域核采样}\label{zh-sec:kernel}
+
+用 $A$ 构造指纹时，任选一个核向量就能保留行空间中已有的等式. 要让不同和值的格尽可能分开，还需控制核向量的分布. 这里采用 Wiedemann 的标量 Krylov 递推\upcite{r14} 和双边对角预处理\upcite{r15}，构造到核空间的投影，再将独立均匀向量投影到核中. Fischer 与 Schmidt\upcite{fs} 的定理 4.1 处理一般的稀疏相容方程组，要求域的大小超过方程数的四次方. 这里最多有 $2d$ 条四项齐次方程，取 $p=\Theta(n^2)$ 即可得到下述概率界.
+
+\Needspace{6\baselineskip}
+\begin{lemma}[核向量的抽取与核验]\label{zh-lem:kernel}
+设 $A$ 有 $d$ 列、$r'\le 2d$ 条非零差行，$H=2^{\max\{7,\,2(1+\lfloor\log_2 n\rfloor)\}}$. 在 $[H,2H)$ 中均匀抽取素数 $p$ 的期望时间为 $O(n\log n)$. 给定 $A,p$，可在期望 $O(d^2+d\log p)$ 时间内返回满足 $Af=0$ 的 $f\in\Fp^d$. 存在概率至少为 $1-4d/p$ 的事件，使得在该事件下，$f$ 在 $\ker_{\Fp}A$ 上均匀分布. 除共享整数表外，抽素数和求核向量分别用 $O(1)$ 和 $O(d+r')$ 空间.
+\end{lemma}
+\begin{paperalgorithm}[A,p]{SparseKernelVector}{zh-alg:kernel}
+\noindent\textbf{输入}\quad $r'\times d$ 稀疏矩阵 $A$ 与素数 $p$. \quad\textbf{输出}\quad 经核验的核向量 $f\in\Fp^d$.\par\nopagebreak
+\begin{algorithmic}[1]\paperlinenumbers
+\IF{$A$ 没有非零行}
+ \STATE 从 $\Fp^d$ 均匀抽取一个向量并返回.
+\ENDIF
+\STATE 分别独立均匀抽取对角阵 $D_1,D_2$ 的各对角元，令 $M=D_2A^\top D_1A$.
+\STATE 独立均匀地抽取 $u,\omega\in\Fp^d$，置 $y=\omega$.
+\FOR{$j=0,\ldots,2d-1$}
+ \STATE 记 $s_j=u^\top y$. 若 $j+1<2d$，则按因子依次计算 $y\gets My$.
+\ENDFOR
+\STATE 用 Berlekamp--Massey 算法求 $s_0,\ldots,s_{2d-1}$ 的最短递推阶数 $\ell$ 和连接多项式 $C(t)$.
+\STATE 令 $\widehat m(t)=t^\ell C(1/t)$.
+\IF{$\widehat m(0)\ne0$ 或 $\widehat m$ 的一次项系数为零}
+ \STATE 返回零向量.
+\ENDIF
+\STATE 另取独立均匀向量 $\omega'\in\Fp^d$，令 $\widehat h(t)=\widehat m(t)/t$.
+\STATE 用 Horner 法计算 $f=\widehat h(M)\omega'/\widehat h(0)$.
+\STATE 若 $Af=0$，则返回 $f$，否则返回零向量.
+\end{algorithmic}
+\end{paperalgorithm}
+
+\begin{paperproof}\proofguide{素数抽取}因 $H$ 是 2 的幂，从 $[H,2H)$ 中均匀抽取一个奇数只需 $\log_2(H/2)$ 个公平随机位. 对每个候选数 $q$ 依次试除至 $\lfloor\sqrt q\rfloor$ 需 $O(n)$ 步. 由素数定理，候选中素数的比例为 $\Omega(1/\log n)$，找到一个素数平均需试 $O(\log n)$ 次，共用 $O(n\log n)$ 期望字操作.
+
+\proofguide{双边预处理保核}若 $A$ 没有非零行，整个向量空间都是它的核，按引理~1 均匀抽取$f \in \mathbb{F}_{p}^{d}$即可，期望时间为$O(d\,\log\, p) = o(N)$. 以下设$A$非空，记$\rho = {\operatorname{rank}}_{\mathbb{F}_{p}}(A)$. 矩阵$A$的每一行都形如$\mathbf{v}_{(i,j)} - \mathbf{v}_{(i',j')} = (\mathbf{e}_{i} - \mathbf{e}_{i'}) + (\mathbf{e}_{j} - \mathbf{e}_{j'})$.
+
+\Needspace{5\baselineskip}
+由此可知非零向量
+\[w_0=\Bigl(\underbrace{1,\ldots,1}_{a},\quad\underbrace{-1,\ldots,-1}_{b}\Bigr)^{\top}\in\mathbb{F}_{p}^{d}\]
+与每一差行正交，故 $Aw_0=0$，$\rho\le d-1$. 非零差行含有 $\pm1$ 系数，在奇素域上仍非零，故 $\rho\ge1$.
+
+分别独立均匀地抽取对角线上各元素，得到两个对角阵$D_{1} \in \mathbb{F}_{p}^{r' \times r'}$和$D_{2} \in \mathbb{F}_{p}^{d \times d}$. 计算$M = D_{2}A^{\top}D_{1}A$与列向量的乘积时，依次应用右侧各因子即可，每次需要$O(d + r')$次域操作. 由主子式展开和Cauchy--Binet公式，$\det(tI - M)$中$t^{d - \rho}$的系数除符号外为
+\[Q(D_{1},D_{2}) = \sum_{|I| = |J| = \rho}(\det\, A_{J,I})^{2}\prod_{i \in I}(D_{2})_{ii}\prod_{j \in J}(D_{1})_{jj}\text{.}\]
+
+由于$\operatorname{rank} A=\rho$，上式至少有一个系数$(\det A_{J,I})^2$非零. 各组$(I,J)$对应的单项式互不相同，因此$Q$是总次数为$2\rho$的非零多项式. 记$\mathcal E_1=\{Q(D_1,D_2)\ne0\}$. 由 Schwartz--Zippel 引理，$\Pr[\mathcal E_1^c\mid A,p]\le 2\rho/p$.
+
+由$M=D_2A^\top D_1A$可知$\ker A\subseteq\ker M$，所以零特征值的几何重数至少为$\dim\ker A=d-\rho$. 在$\mathcal E_1$上，特征多项式中$t^{d-\rho}$的系数非零，零特征值的代数重数至多为$d-\rho$. 几何重数不超过代数重数，故二者同为$d-\rho$. 于是$\ker M=\ker A$，且零是最小多项式$m_M$的单根，即$m_M(t)=t h(t)$，其中$h(0)\ne0$. 此时$\operatorname{rank} M=\rho\ge1$，多项式$t$不能湮灭$M$，故$\deg m_M\ge2$.
+
+\proofguide{标量 Krylov 最小多项式}按引理~1 独立均匀抽取 $u,\omega\in\mathbb F_p^{d}$，逐次做稀疏矩阵向量乘，用 $O(d(r'+d))$ 步求出 $s_j=u^\top M^j\omega$ 的前 $2d$ 项. Berlekamp--Massey 递推 (参见 Massey\upcite{r16}) 用 $O(d^2+d\log p)$ 步求得最短递推阶数 $\ell\le d$ 及连接多项式 $C$. 若递推写成 $s_i+\sum_{j=1}^\ell c_j s_{i-j}=0$，则 $C(t)=1+\sum_{j=1}^{\ell}c_jt^j$. 按 $\ell$ 反转得首一多项式 $\widehat m(t)=t^\ell C(t^{-1})$，保留因子 $t^{\ell-\deg C}$. 例如序列 $1,0,0,\ldots$ 的递推阶数为 1，虽有 $C=1$，前向多项式却是 $t$. 一般地，递推残差为 $u^\top M^j\widehat m(M)\omega$ ($j\ge0$). 前 $2d-\ell\ge d$ 个残差均为零，残差序列又满足 $M$ 的特征多项式递推，故其后各项也为零. 将 $m_M$ 除以 $\widehat m$，所得余式也湮灭整个标量序列. 若余式非零，将其首一化即得阶数小于 $\ell$ 的递推，与最短性矛盾. 故余式为零，$\widehat m\mid m_M$.
+
+若$\widehat{m}$是$m_{M}$的真因子，可取一个不可约因子$g$使$\widehat{m} \mid m_{M}/g$. 此时$m_{M}/g$也湮灭标量序列. 代入$j = 0$可得$u^{\top}B_{g}\omega = 0$，其中$B_{g} = (m_{M}/g)(M)$. 由$m_{M}$的最小性可知$B_{g} \neq 0$. 因此，$\omega$落入$\ker\, B_{g}$的概率至多为$1/p$. 若$B_{g}\omega \neq 0$，独立均匀选取的$u$与这个非零向量正交的概率恰为$1/p$. 不同的不可约因子至多有$d$个，合并这些概率界得到
+
+\[\Pr\lbrack\widehat{m} \neq m_{M} \mid M\rbrack \leq 2d/p\text{.}\]
+
+记$\mathcal{E}_{2} = \{\widehat{m} = m_{M}\}$.
+
+\proofguide{投影均匀性与复杂度}当$\deg\widehat{m} \geq 1$、$\widehat{m}(0) = 0$且一次项系数$\gamma_1 \neq 0$时，令$\widehat{h}(t) = \widehat{m}(t)/t$，按引理~1另取独立均匀的向量$\omega' \in \mathbb{F}_{p}^{d}$. 用Horner法做至多$d$次稀疏矩阵向量乘，算出$f = \widehat{h}(M)\omega'/\gamma_1$，再逐行检查$Af = 0\ (\mathrm{mod}\ p)$. 多项式不满足上述条件或检验未通过时，返回$f = 0$.
+
+两个事件同时成立，即$\mathcal{E}_{1} \cap \mathcal{E}_{2}$时，令$\Pi = h(M)/h(0)$. 由$Mh(M) = m_{M}(M) = 0$可知$\operatorname{im}\,\Pi \subseteq \ker\, M$，而每个$x \in \ker\, M$都满足$h(M)x = h(0)x$. 这说明$\Pi$把整个空间投影到$\ker\, M = \ker\, A$上，且在这个核上保持恒等. 每个核元素的原像都是$\ker\,\Pi$的一个陪集，大小相同. 新抽取的$\omega'$独立于前面两个事件，所以$f = \Pi \omega'$在$\ker_{\mathbb{F}_{p}}(A)$上均匀分布. 两个事件中至少一个不成立的概率至多为$2\rho/p + 2d/p \leq 4d/p$.
+矩阵向量乘和递推共用 $O(d^2)$ 次域加乘及 $O(d)$ 次求逆. 按引理~1 逐项抽取随机向量的分量与对角阵的对角元，期望开销为 $O((d+r')\log p)$ 步. 由于 $r'\le 2d$，合计期望时间为 $O(d^2+d\log p)$. 存放稀疏矩阵、工作向量和标量序列共需$O(d + r')$空间.
+\end{paperproof}

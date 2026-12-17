@@ -1,0 +1,72 @@
+\subsection{How many representatives enter the final sort?}\label{en-sec:bound}
+For the analysis, imagine drawing all eight components in advance with independent primes and fresh randomness for each kernel call. A split of an equal-sum class leaves extra representatives. A collision between distinct sums requires further refinement or, at the eighth component, a return to sorting individual cells.
+
+\begin{lemma}[Final sort size]\label{en-lem:reps}
+Let $R$ count the representatives entering the last comparison sort of Algorithm~2. For every fixed input,
+\begin{equation}\label{en-eq:R}
+                 \E R\le S+O(dT^3+P/T)=S+O(n^{7/4}).
+\end{equation}
+\end{lemma}
+
+\begin{paperproof}
+\proofguide{Splits within a sum.} Fix the complete fingerprints. Within $C_s$ let $q_{s,1},q_{s,2},\ldots$ be the fractions in the different fingerprint groups. Select one largest group per class. The number of cells outside the selected groups is
+\[
+                    K=\sum_s m_s(1-\max_j q_{s,j}).
+\]
+Make a fresh draw as in Section~\ref{en-sec:batch}. The first cell lands in $C_s$ with probability $m_s/P$. Conditional on that class, the two cells are independent and uniform in it. They disagree in their fingerprints with probability
+\[
+                      1-\sum_j q_{s,j}^2\ge1-\max_j q_{s,j}.
+\]
+Thus, given the fingerprints, the probability of disagreement is at least $K/P$.
+
+For any one component, the two cells agree whenever their difference row lies in $\rowsp_{\Fp}(A)$, since every returned vector passes the kernel condition. Apply Lemma~\ref{en-lem:rank}, take a union bound over the eight components, and use Lemma~\ref{en-lem:weight} to obtain
+\begin{equation}\label{en-eq:K}
+  \E K\le8P\left(\E\delta(F)+\frac{\E r(F)}{d+1}\right)
+     \le8\left(3dT^3+\frac{dT^2}{4}+\frac{2Pd}{T(d+1)}\right).
+\end{equation}
+There are $S$ selected groups and at most $K$ other groups within the true classes. A prefix that passes verification can only give a coarser partition within each class. Consequently $R\le S+K$ on acceptance.
+
+\proofguide{Collisions between different sums.} Fix the marks and the matrix $A$. For any two cells $z,w$ of different sums, put $c=\vz-\vw$. The real input vector $x$ satisfies $Ax=0$ and $cx\ne0$, so $c\notin\rowsp_{\mathbb Q}(A)$. Write $\rho_{\mathbb Q}=\rk_{\mathbb Q}(A)$ and choose a nonzero minor $\Delta$ of order $\rho_{\mathbb Q}+1$ after appending $c$ to $A$. All row norms are at most two, so Hadamard's inequality gives $|\Delta|\le2^d$.
+
+Unless $p\mid\Delta$, the augmented matrix has rank at least $\rho_{\mathbb Q}+1$ modulo $p$, whereas the rank of $A$ is at most $\rho_{\mathbb Q}$. Then $f\mapsto cf$ is a nonzero functional on $\ker_{\Fp}A$, and for a uniform vector in that kernel the probability of $cf=0$ is $1/p$. Among the $\Omega(H/\log H)$ primes in $[H,2H)$ at most $d/\log_2 H$ divide $\Delta$. Including the exceptional event of Lemma~\ref{en-lem:kernel}, the probability of a collision in one component is at most
+\[
+                       O(d/H)+4d/H+1/H=O(1/n).
+\]
+The components are independent given $F,A$, so this pair collides in all eight with probability $O(n^{-8})$. Summing over fewer than $n^4$ pairs bounds the probability of failing all eight checks by $O(n^{-4})$.
+
+A fallback retains at most $P$ cells. Combining this with~\eqref{en-eq:K} yields
+\[
+           \E R\le S+\E K+P\cdot O(n^{-4})\le S+O(dT^3+P/T).
+\]
+This explains the marking probability. Using $d\le2n$ and $P\le n^2$ gives terms bounded by $2nT^3$ and $n^2/T$. Balancing $nT^3=n^2/T$ gives $T=n^{1/4}$. Rounding up to a power of two gives $n^{1/4}\le T<2n^{1/4}$, keeping both terms in $O(n^{7/4})$ and allowing a mark to be decided by $\log_2 T$ bits.
+\end{paperproof}
+
+\Needspace{6\baselineskip}
+\begin{theorem}[Sorting by pair-sum comparisons]\label{en-thm:main}
+For every fixed input, Algorithm~\ref{en-alg:fingerprint} terminates almost surely and always outputs the correct sequence on termination. It needs no knowledge of $S$ and queries the input only by~\eqref{en-eq:test}. Its expected total time is
+\[
+                            O(N+S\log n).
+\]
+It uses $O(N)$ words of space in the worst case and $O(n\log n)$ fair random bits in expectation. For $S=O(N/\log n)$ the expected time is $\Theta(N)$.
+\end{theorem}
+\begin{paperproof}
+Every cell has the same sum as its representative by direct verification. Representatives of the same sum receive the same rank. The traversal of original pairs appends each pair to exactly one bucket, in lexicographic order within the bucket. Reading by rank therefore gives the required order.
+
+Put $M_F=|\G_F|$. Keeping a list of marked columns permits enumeration in $O(n+M_F)$ time. Sort the $M_F$ cells by comparison and maintain components by union by size, which costs $O(\log n)$ per find. Including deduplication and marking, the expected cost through the forest construction is, by~\eqref{en-eq:partial},
+\[
+       O\bigl((d+\E M_F)\log n+n\bigr)=O\bigl((n+N/T)\log n\bigr)=O(N).
+\]
+The $d$ staircase scans visit at most $d^2$ cells. The draws take $O(d\log n)$ expected time by Lemma~1. Sorting and deduplicating the four-label rows takes $O(d\log d)$ time.
+
+By Lemma~\ref{en-lem:kernel}, each prime and kernel sample takes $O(n\log n+d^2)$ expected time. A stable sort on the new component retains the previous order among cells with identical new components, so identical prefixes are consecutive. Radix distribution and verification cost $O(P+n)$ per component. There are at most eight, for $O(N)$ expected time in all.
+
+The last comparison sort, bucketing, and output take expected time
+\[
+    O(N+\E R\log n)
+      =O(N+S\log n+n^{7/4}\log n)=O(N+S\log n)
+\]
+by Lemma~\ref{en-lem:reps}. Even if every label is marked, no list exceeds $N$ cells. The indices, fingerprint components, and bucket pointers take a constant number of words per cell. Including the integer tables, sparse system, and output buffer, peak space is $O(N)$.
+
+Marking, cell samples, and random vectors together use $O(n\log n)$ expected bits. Each of at most eight prime draws tries $O(\log n)$ candidates in expectation at $O(\log n)$ bits each. All rejection samplers terminate almost surely. For $S=O(N/\log n)$ the upper bound matches the cost of writing $N$ pairs.
+\end{paperproof}
+\FloatBarrier

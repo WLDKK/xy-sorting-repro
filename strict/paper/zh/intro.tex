@@ -1,0 +1,93 @@
+\heading{严格成对和比较模型下小和集 $X+Y$ 的全输出排序}
+{王立栋\qquad 任灵飞\qquad 李永豪\textsuperscript{*}}
+{西南财经大学计算机与人工智能学院，成都 611130}
+{\textsuperscript{*}通信作者}
+\begin{summarytext}
+本文研究小和集 $X+Y$ 的全输出排序问题. 设两个非降序实数数组的长度均为 $n$，其 $n^2$ 个成对和中有 $S$ 个不同的值. 我们给出一种只比较原始成对和的拉斯维加斯算法，按和值从小到大输出全部下标对，同值时按原下标对的字典序排列. 算法的期望总时间为 $O(n^2+S\log n)$，空间为 $O(n^2)$. 对任意常数 $c>0$，交错执行常数个独立副本即可使这一时间界以至少 $1-n^{-c}$ 的概率成立. 当 $S=O(n^2/\log n)$ 时，该界达到输出下界. 算法先把随机选取的行列中的格按和值排序，从中选出至多 $2n$ 条等式构成森林. 再抽取一批 $O(n)$ 对同值格，利用有限域核指纹分组并逐组核验. 利用森林的连通分量估计秩的增量，再对例外等式加权计数，可得收尾排序的期望规模至多为 $S+O(n^{7/4})$. 另给出一种确定性的平衡行归并算法，当 $S=O(n)$ 时，最坏总时间为 $\Theta(n^2)$. 若每轴含至多 $O(n/\log n)$ 个未知离群坐标，只要其余坐标仅产生 $O(n)$ 种和值，该界仍成立. 在含 65536 个下标对的双尺度实例上，对同一批样本加入森林约束后，收尾代表数的中位数由 65101 降至 11918. 基础代码见 \repo.
+\end{summarytext}
+\kwline{$X+Y$ 排序，小和集，成对和比较，平衡行归并，有限域核指纹，拉斯维加斯算法}
+
+\section{引言}
+经典的 $X+Y$ 排序问题考察两个数组的全部成对和. 给定长度均为 $n$ 的非降序实数数组 $X,Y$，本文要求按和值从小到大输出全部 $N=n^2$ 个下标对，和值相同时按下标对的字典序排列. 将 $X_i+Y_j$ 放在第 $i$ 行、第 $j$ 列，和矩阵的每行都有序，因而用堆归并可在 $O(N\log n)$ 时间内输出全部结果. 若其中只有 $S$ 种不同的和值，每种和值只取一项参与排序，最后再依次列出相应的下标对，排序规模就从 $N$ 降到了 $S$. 困难在于，排序之前并不知道哪些项的和值相同.
+
+例如，取 $X=Y=(0,1,3)$. 图~\ref{zh-fig:equalities} 中，两条实线分别连接和值为 1 和 4 的格，对应的等式为
+$X_0+Y_1=X_1+Y_0$ 和 $X_1+Y_2=X_2+Y_1$. 两式相加并消去 $X_1,Y_1$，得到 $X_0+Y_2=X_2+Y_0$. 可见，只要知道中间一行和中间一列中哪些格同值，就能推断出右上角与左下角两格的和值相等.
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[x=9mm,y=9mm,font=\small]
+\draw[gridline,step=1] (0,0) grid (3,3);
+\foreach \i in {0,1,2}{
+  \node at (\i+.5,3.28) {$\i$};
+  \node at (-.25,2.5-\i) {$\i$};
+}
+\node at (1.5,3.79) {列 $j$};
+\node at (-.97,1.5) {行 $i$};
+\draw[thick] (.5,1.5)--(1.5,2.5) (1.5,.5)--(2.5,1.5);
+\draw[thick,dashed,rounded corners=3pt] (2.5,2.5)--(3.39,2.5)--(3.39,-.4)--(.5,-.4)--(.5,.5);
+\foreach \x/\y/\v in {0/2/0,1/2/1,2/2/3,0/1/1,1/1/2,2/1/4,0/0/3,1/0/4,2/0/6}{
+ 
+ \ifnum\v=1 \draw[fill=white] (\x+.5,\y+.5) circle[radius=2.65mm];\fi
+ \ifnum\v=4 \draw[fill=white] (\x+.5,\y+.5) circle[radius=2.65mm];\fi
+ \ifnum\v=3 \draw[fill=white] (\x+.5,\y+.5) circle[radius=2.65mm];\fi
+ \node at (\x+.5,\y+.5) {$\v$};
+}
+\draw[thick] (4,2.72)--(4.8,2.72);
+\draw[thick,dashed] (4,.81)--(4.8,.81);
+\node[right] at (4.9,2.72) {观测到的等式};
+\node[right] at (4.9,2.16) {$X_0+Y_1=X_1+Y_0$};
+\node[right] at (4.9,1.60) {$X_1+Y_2=X_2+Y_1$};
+\node[right] at (4.9,.81) {推得的等式};
+\node[right] at (4.9,.24) {$X_0+Y_2=X_2+Y_0$};
+\end{tikzpicture}
+\cnenfigcaption{由两条已知等式推出新的等值关系}{A new equality inferred from two known equalities}
+\label{zh-fig:equalities}
+\end{figure}
+\FloatBarrier
+
+\Needspace{8\baselineskip}
+\subsection{相关工作}
+
+关于 $X+Y$ 排序，早期研究给出了比较次数的上界. Fredman\upcite{r1} 通过估计成对和的可能次序数，证明 $O(N)$ 次比较足以排定全部成对和，Lambert\upcite{r2} 随后给出了达到该界的显式算法. \mbox{Steiger 与 Streinu}\upcite{r3} 用分治法也达到了这一比较界，总时间为 $O(N\log n)$. 若允许比较两组成对和之差，Kane 等\upcite{r6} 将决策树深度降至 $O(n\log^2 n)$. 从比较次数转向总时间，还要计入选择下一次比较、访存和写出结果的开销.
+
+Turkcan\upcite{turkcan} 和 Zamir\upcite{zamir} 分别在两种模型下给出了适用于一般输入的 $o(N\log n)$ 时间算法. Turkcan 在允许精确四则运算的实数 RAM 上，利用先前查找时的秩偏差估计后续成对和的位置，确定性最坏时间为 $O(N\log n/\sqrt{\log\log n})$. Zamir 允许比较两边各由常数个输入项相加所得的和，其拉斯维加斯算法在随机字 RAM 上的期望时间与高概率时间界均为 $O(N\log\log n)$. 该文第 7 节进一步提出，若每次只能比较两个原始成对和，能否仍在 $o(N\log n)$ 时间内完成排序.
+
+两种比较所能获得的信息有所不同. 以 $X=(0,1)$、$Y=(0,b)$ 为例，只要 $b>1$，四个成对和的次序总是 $0<1<b<1+b$. 但取 $b=3/2$ 和 $b=3$ 时，前两个间距 $1$ 与 $b-1$ 的大小关系恰好相反. 即使已经知道所有成对和的次序，也无法据此比较这两个间距.
+
+与排序密切相关的另一类问题是求和集. 在允许实数乘除的模型下，Fischer\upcite{r7} 可在 $\widetilde O(S)$ 期望时间内求出全部不同和值. 将这些和值排序后，逐行用双指针匹配，再按秩分桶，可在 $O(N+nS)$ 时间内恢复全部原下标对. 当 $S=O(n)$ 时，两步合计只需 $O(N)$ 期望时间. Deep 与 Koutris\upcite{deepKoutris25} 从有序枚举的角度考察按和值列出 $X\times Y$ 时相邻两次输出间的延迟.
+
+和矩阵的加法结构也可用于卷积与 3SUM 相关问题. Bremner 等\upcite{r8} 由反对角线的最小值和中位数分别求得最小加卷积和中位数加卷积. 对取值在 0 至 $O(n)$ 之间的非降整数序列，Chan 与 Lewenstein\upcite{r9} 给出了严格次二次时间的最小加卷积算法. Chan\upcite{r10} 改进了实数 3SUM 判定的确定性时间界. Fischer、Jin 与 Xu\upcite{fischerJinXu25} 利用整数集 $A$ 的倍增常数 $|A+A|/|A|$，确定性地计算每个 $a\in A$ 参与的 3SUM 解数. Dinur 与 Golovnev\upcite{dinurGolovnev26} 则研究了 3SUM 索引中查询时间与索引空间的权衡.
+
+Fischer 与 Schmidt\upcite{fs} 在预处理 3SUM 时，用有限域上的核向量为实数坐标编码. 他们先排定全部成对和，再由相邻同值项列出 $O(n^2)$ 条稀疏等式. 随后从等式矩阵的核中均匀抽取一个向量，用其分量代替原坐标，以高概率同时保留所有成对和之间的等值关系. 他们从已列出的约束中抽取一组张成原行空间的行，以加快求解. 在排序问题中，建立这一完整的约束表本身就要先排定全部成对和.
+
+\subsection{本文方法与主要结果}
+
+在全输出排序中，同一和值的格可以暂时分属不同组. 只要每组中的格确实同值，就可以各取一个代表参加排序，最后再合并同值的代表. 表~\ref{zh-tab:1} 列出了几种算法的总时间界，本文两种算法都只比较原始成对和.
+
+第一种做法沿平衡树归并相邻行块. 遇到同值项时，直接拼接两条下标链，归并到根后沿各链输出即可. 当 $S=O(n)$ 时，算法的最坏总时间为 $\Theta(N)$ (定理~\ref{zh-thm:row}). 即使每个数组中混入 $O(n/\log n)$ 个位置未知的离群坐标，只要其余坐标仍满足上述条件，时间界就保持不变 (推论~\ref{zh-cor:outlier}).
+
+第二种做法从部分行列出发推断整个矩阵中的等值关系. 在先前的多轮算法\upcite{original}中，每轮从剩余代表中抽取同值格对，反复分组，期望总时间为 $O(N\log\log n+S\log n)$. 若每次把尚待排序的冗余项减少一个常数比例，要把 $N$ 项降到 $O(N/\log n)$ 项，通常需要 $\Theta(\log\log n)$ 轮. 每一轮都要重新寻找同值格，求解新的线性方程组. 本文先随机标记行、列，将标记行列中的格排序，从中选出一组等式构成森林. 森林一旦建好，只须再抽取一批 $O(n)$ 对同值格，便可将收尾排序的期望规模控制在 $S+O(n^{7/4})$ 以内.
+
+\begin{table}[!htb]\centering
+\cnentablecaption{不同实数操作下的全输出排序时间界}{Time bounds for full-output sorting under different operations on real inputs}
+\label{zh-tab:1}\papertabletype\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\paperdisplaywidth}{@{\hspace{4pt}\extracolsep{\fill}}llll@{\hspace{4pt}}}\toprule
+方法 & 对实数输入的操作 & 时间保证 & 时间上界 \\\midrule
+堆归并 & 成对和比较 & 最坏时间 & $O(N\log n)$\\
+Steiger 与 Streinu\upcite{r3} & 成对和比较 & 最坏时间 & $O(N\log n)$\\
+Turkcan\upcite{turkcan} & 四则运算与比较 & 最坏时间 & $O(N\log n/\sqrt{\log\log n})$\\
+Zamir\upcite{zamir} & 常数项加和比较 & 期望与高概率 & $O(N\log\log n)$\\
+平衡行归并 & 成对和比较 & 最坏时间 & $O(N[1+\log_2(1+S/n)])$\\
+等式森林与核指纹 & 成对和比较 & 期望与高概率 & $O(N+S\log n)$\\
+\bottomrule\end{tabular*}
+\papertabnote{森林算法用常数个独立副本即可获得任意固定指数的高概率保证. 这里 $N=n^2$，$S=|X+Y|$.}
+\end{table}
+
+
+
+\Needspace{5\baselineskip}
+估计收尾排序的规模时，需要区分等式的条数与可合并的项数. 同一和值若出现 $m$ 次，便有 $\binom m2$ 条非平凡等式，而这个等值类至多可消去 $m-1$ 项. 我们按每条等式被抽中的概率赋权，再利用森林连通分量之间的关系估计样本还需补足的秩. 由此得到算法~2 的期望总时间 $O(N+S\log n)$ (定理~\ref{zh-thm:main}). 对任意固定的 $c>0$，用常数个独立副本交错执行即可将超出这一时间量级的概率降至 $n^{-c}$ 以内 (推论~\ref{zh-cor:tail}). 当 $S=O(N/\log n)$ 时，该界达到输出下界. 对所有 $S=o(N)$ 的输入，期望总时间均为 $o(N\log n)$.
+
+例如 $S=\Theta(n^{3/2})$ 时，算法~2 只需期望 $\Theta(N)$ 时间. 例~1 将给出一族这样的输入，无论沿哪个方向分行，平衡行归并都需 $\Theta(N\log n)$ 时间. 若 $S=\Theta(N)$，本文的时间上界仍为 $O(N\log n)$.
+
+第 2 节给出计算模型，第 3 节分析平衡行归并，第 4 节给出随机算法并证明上述时间界. 第 5 节考察两种方法在不同输入上的表现，第 6 节讨论一般输入和去随机化问题，第 7 节总结全文.
+\FloatBarrier

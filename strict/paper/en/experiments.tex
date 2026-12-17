@@ -1,0 +1,179 @@
+\section{Experiments}
+\subsection{Setup}
+The cost of balanced merging depends on how many records enter the merges at each level. For fingerprints, sorting a partial grid costs extra comparisons up front. We first compare record reads and running times against heap merging. We then hold the sampled pairs fixed and measure both the final sort size and the full comparison count with and without the forest.
+
+In addition to the two constructions in Example~1, we use seven input families.
+\begin{list}{}{\setlength{\leftmargin}{5.1em}\setlength{\labelwidth}{4.5em}\setlength{\labelsep}{.6em}\setlength{\topsep}{3pt}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\renewcommand{\makelabel}[1]{\textbf{#1}\hfil}}
+\item[linear] Independently on each axis, sample $n$ distinct integers uniformly without replacement from $[0,2n)$. Thus $S\le4n-1$.
+\item[outliers] On each linear axis replace $k=\lfloor n/\log_2 n\rfloor$ randomly chosen entries. Use $4nt$ on one axis and $4n(k+1)t$ on the other for $1\le t\le k$. The replacements occupy the high ends after sorting.
+\item[distinct] Set $X_i=i$, $Y_j=nj$. All sums are distinct.
+\item[skew] One array is $0,\ldots,39$. The other contains $0,\ldots,33$ and $1600,3200,\ldots,9600$. High multiplicities concentrate in the dense interval.
+\item[collision] Use $X=Y=(0,\ldots,13)$ for forced fingerprint collisions.
+\item[blocks] Each axis has 14 separated blocks, each with eight offsets sampled without replacement from 24 consecutive integers, giving $n=112$.
+\item[scales] On each axis independently choose $n/2$ integers uniformly without replacement from each of $[0,a)$ and $[8b,9b)$, and sort. The two cross-sum ranges overlap. For $n=256,512,1024,2048,4096$ the respective $(a,b)$ are $(384,4224)$, $(1024,16384)$, $(2048,45056)$, $(5120,163840)$, and $(12288,552960)$.
+\end{list}
+
+The timings in Section~5.2 and the fixed-sample study in Section~5.3 come from the data accompanying~\cite{original}. The native programs ran on one thread on an Intel Core Ultra 9 275HX, compiled with GCC 15.1.0 (C++17, \texttt{-O2}). Inputs and all sums fit signed 64-bit integers. Timings include construction and writing full triples but exclude input generation and validation. For large outputs we check every index and sum, strict order of the triples, and the output count.
+
+Section~5.4 uses CPython 3.13.15 to measure the representative count and the number of comparisons in Algorithm~2. The sorter receives $n$ and the oracle in~\eqref{en-eq:test}. One call counts as one comparison. The harness holds the input arrays and checks every output pair against a separate sort of all enumerated triples.
+
+\subsection{Balanced merging and outliers}
+Table~\ref{en-tab:2}(a) counts full-key comparisons during heap pops and insertions. For the balanced row tree it counts comparisons of head sums and records read by actual merges. On blocks and the base scales instance the reads per output are $57729/12544\approx4.60$ and $321604/65536\approx4.91$. On distinct with 32 entries per axis, all 1,024 records survive each of the five input levels.
+
+Table~\ref{en-tab:2}(b) times three methods at $n=2048,4096$. Following Bernstein~\cite[Section~3]{r17}, the optimized heap merge replaces the emitted root by its successor in the same row and sifts down once, removing the root if its row is exhausted. Full sorting enumerates the triples and calls \texttt{std::sort}. We warm up each method once and run the six possible orders twice each. Speedup is the ratio of median heap time to median tree time over the twelve runs.
+
+Figure~\ref{en-fig:experiment2} shows speedups from $n=512$ to $4096$ for linear, outliers, and scales. At $n=4096$ there are 16,777,216 outputs. The speedup on linear is 1.82. Replacing 341 entries per axis increases $S$ from 16,382 to 2,693,573, a factor of 164.4, while tree time increases by 18.4\%, from 511.72 to 606.04~ms. The speedup is still 1.45. The retained submatrix has linear support as in Corollary~1, whose bound holds for arbitrary outlier positions.
+
+On scales the tree reads 6.82 records per output against 2.72 on linear, and the speedup drops to 0.91. The support bound of Theorem~1 grows with $S/n$. On distinct ($S=N$) it has the same order as the heap bound. Both the heap and full sorting beat the tree, whose speedups over the heap are 0.65 and 0.63 for $n=2048,4096$.
+
+When the digits of integer sums are accessible, stable radix sorting also beats the tree on all eight inputs in a separate interleaved benchmark with 20 runs per method. On linear at $n=4096$ the corresponding medians are 520.32~ms for the tree, 231.02~ms for radix sorting, and 129.06~ms for direct counting buckets.
+
+On the original construction in Example~1, reads per output with $X$ indexing rows are 5.88, 6.94, and 7.97 for $n=256,1024,4096$. All $N$ records survive at block lengths up to $\sqrt n$. Transposing the last instance reduces reads per output to 2.16. For the original orientation and the optimized heap, medians over 20 separate processes each were 1.21~s and 0.950~s.
+\begingroup\setlength{\intextsep}{6pt plus 2pt minus 2pt}\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\begin{table}[H]\centering
+\cnentablecaption{归并操作计数与三种排序方法的运行时间}{Merge operation counts and running times of three sorting methods}
+\label{en-tab:2}\papertabletype\setlength{\tabcolsep}{4pt}
+\papersubtabletitle{(a) Operation counts}
+\begin{tabular*}{\paperdisplaywidth}{@{\hspace{4pt}\extracolsep{\fill}}lrrrrrr@{\hspace{4pt}}}\toprule
+Input & $n$ & $S$ & \shortstack[r]{Heap\\comparisons} & \shortstack[r]{Row-tree\\comparisons} & \shortstack[r]{Row-tree\\reads} & \shortstack[r]{Output\\triples} \\\midrule
+blocks & 112 & 6648 & 110612 & 55484 & 57729 & 12544 \\
+scales & 256 & 11674 & 701288 & 412251 & 321604 & 65536 \\
+skew & 40 & 313 & 10758 & 4642 & 4142 & 1600 \\
+distinct & 32 & 1024 & 6127 & 7520 & 5120 & 1024 \\
+collision & 14 & 27 & 883 & 367 & 392 & 196 \\
+\bottomrule\end{tabular*}
+\papersubtabletitle{(b) Median running time (ms) and speedup}
+\begin{tabular*}{\paperdisplaywidth}{@{\hspace{4pt}\extracolsep{\fill}}lrrrrrr@{\hspace{4pt}}}\toprule
+Input & $n$ & $S$ & \shortstack[r]{Balanced\\row merge} & Heap merge & Full sort & \shortstack[r]{Speedup over\\heap merge} \\\midrule
+linear & 2048 & 8189 & 113.08 & 214.95 & 263.17 & 1.90 \\
+outliers & 2048 & 735449 & 140.96 & 202.84 & 255.17 & 1.44 \\
+scales & 2048 & 454836 & 215.01 & 193.40 & 244.20 & 0.90 \\
+distinct & 2048 & 4194304 & 266.14 & 173.54 & 222.61 & 0.65 \\
+linear & 4096 & 16382 & 511.72 & 933.72 & 1133.25 & 1.82 \\
+outliers & 4096 & 2693573 & 606.04 & 876.20 & 1056.43 & 1.45 \\
+scales & 4096 & 1546738 & 925.16 & 842.51 & 1063.30 & 0.91 \\
+distinct & 4096 & 16777216 & 1143.41 & 717.86 & 958.73 & 0.63 \\
+\bottomrule\end{tabular*}
+\papertabnote{In (a), heap comparisons use the full triple as the key. Row-tree comparisons count $<$ checks between head sums (at most two per merge step). Reads count the input records of actual merges (unpaired blocks pass directly to the next level).}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[trim={3bp 10bp 2bp 5bp},clip,width=\paperdisplaywidth]{fig/row-merge.pdf}\par
+\cnenfigcaption{三类输入上平衡行归并相对优化堆归并的加速比}{Speedup of balanced row merging over optimized heap merging on three input families}
+\label{en-fig:experiment2}\end{figure}
+\endgroup
+
+\subsection{Inferences from a fixed sample}
+On blocks, draw 672 pairs from 12,544 cells by the two-step rule of Section~\ref{en-sec:batch}. This control omits the forest and uses $3d$ draws. The scans cover 634 target sums, and the draws supply 311 distinct nonzero rows. Direct merging groups all cells found by each scan. The kernel method puts only the sampled equations into $A$ and then partitions the entire grid.
+
+Compute a basis $u_1,\ldots,u_t$ for the kernel of $A$ over the rationals and label $z$ by $(\vz u_1,\ldots,\vz u_t)$. Two labels coincide exactly when the difference row lies in $\rowsp_{\mathbb Q}(A)$. Table~\ref{en-tab:3} uses this partition as a reference. We choose the smallest cell number in each group and compare the assigned representatives cell by cell.
+\begin{table}[H]\centering
+\cnentablecaption{固定样本下三种合并方式与有理数消元结果的比较 ($S=6648$，有理秩 194)}{Compression on a common witness sample ($S=6648$, rational rank 194)}
+\label{en-tab:3}\papertabletype\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\paperdisplaywidth}{@{\hspace{4pt}\extracolsep{\fill}}lrrrrrrr@{\hspace{4pt}}}\toprule
+Method & Removed & Retained & \shortstack[r]{Cells differing\\from reference} & \shortstack[r]{Sparse\\products} & Checks & Fallbacks & \shortstack[r]{Output\\triples} \\\midrule
+direct & 837 & 11707 & 4982 & 0 & 0 & 0 & 12544 \\
+kernel & 5803 & 6741 & 0 & 1282 & 5804 & 0 & 12544 \\
+both & 5811 & 6733 & 8 & 1282 & 5804 & 0 & 12544 \\
+rational & 5803 & 6741 & 0 & -- & -- & -- & 12544 \\
+\bottomrule\end{tabular*}
+\papertabnote{\emph{direct}, \emph{kernel} and \emph{both} use observed equalities, fingerprints and their combination, respectively. \emph{rational} is the exact elimination reference. Each sparse product applies $D_2A^\top D_1A$. Checks count within-bucket sum equality tests across fingerprint prefixes, excluding subsequent direct merges. In \emph{both}, the first prefix took one check and the second took 5803. Direct merging then removed eight more representatives. A mixed bucket at the field limit triggers a fallback. Dashes mean inapplicable.}
+\end{table}
+
+
+Direct merging eliminates 837 items, or 6.7\% of the original cells. Fingerprints on the same sample eliminate 5,803, or 46.3\%. The 6,741 remaining groups agree exactly with rational elimination. There are 6,648 distinct sums, so at most $12544-6648=5896$ items can be eliminated. The two methods account for 14.2\% and 98.4\% of this redundancy. Merging the observed classes after fingerprinting removes eight more representatives.
+\subsection{Effect of the forest on the final sort}
+Algorithm~2 supplements the forest with just $d$ pairs. We used nine seeds (55 through 63) per input. Each seed gave one run of Algorithm~2 and a second run that consumed the same marking bits but skipped the partial sort and forest construction, forming $A$ from the $d$ draws alone. The ordered lists of sampled pairs agreed exactly in all 72 comparisons.
+\begin{table}[H]\centering
+\cnentablecaption{相同抽样下加入森林前后的收尾代表数}{Final representative counts with and without the forest for matched samples}
+\label{en-tab:paired}\papertabletype\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\paperdisplaywidth}{@{\hspace{3pt}\extracolsep{\fill}}lrrrrrrrr@{\hspace{3pt}}}\toprule
+Input & $n$ & $S$ & $T$ & Listed cells & Forest edges & Without forest & With forest & Runs with $R=S$ \\\midrule
+blocks & 112 & 6648 & 4 & 5664 & 163 & 12425 & 6910 & 1/9\\
+scales & 256 & 11674 & 4 & 29824 & 378 & 65101 & 11918 & 3/9\\
+Original & 64 & 568 & 4 & 1896 & 93 & 3882 & 568 & 5/9\\
+Original & 256 & 4336 & 4 & 29824 & 378 & 9674 & 4847 & 2/9\\
+Symmetric & 32 & 138 & 4 & 478 & 47 & 887 & 138 & 8/9\\
+Symmetric & 128 & 822 & 4 & 7662 & 187 & 16107 & 822 & 5/9\\
+Symmetric & 512 & 5358 & 8 & 59660 & 900 & 20787 & 5870 & 2/9\\
+distinct & 32 & 1024 & 4 & 478 & 0 & 1024 & 1024 & 9/9\\
+\bottomrule\end{tabular*}
+\papertabnote{Original and Symmetric refer to Example~1. Cell, edge and representative counts are column medians over nine seeds. The last column counts runs of Algorithm~2 in which one representative remained per sum.}
+\end{table}
+
+
+In Table~\ref{en-tab:paired} the forest reduces $R$ in all 63 matched runs on the seven inputs with ties. On scales, the median number of representatives with 512 draws alone is 65,101 out of 65,536. With the forest it falls to 11,918, close to the actual 11,674 sums. On the symmetric construction of Example~1 at $n=512$, the median falls from 20,787 to 5,870. Two runs out of nine leave one representative per sum.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\paperdisplaywidth]{fig/paired.pdf}
+\cnenfigcaption{收尾代表数与总比较次数的变化 (以未加入森林时为基准)}{Ratios with versus without the forest for matched samples}
+\label{en-fig:ratios}
+\end{figure}
+
+
+Figure~\ref{en-fig:ratios} divides each measurement by its paired value without the forest. The markers give the median of the nine ratios, and the bars span their range. Comparisons include deduplication, the partial sort, sampling, verification, and the final sort. On scales the median ratio for representatives is 0.18 and that for comparisons is 0.85. On blocks the respective values are 0.56 and 1.09. Fewer representatives thus came at the cost of more comparisons on blocks.
+
+Without the forest, one of the 72 runs passed in one dimension, 68 in two, and the remaining three in three dimensions. With the forest, 45 passed in one dimension and 27 in two. The mean dimension count fell from $146/72$ to $99/72$, a reduction of 32.2\%.
+\subsection{One batch versus repeated sampling}\label{en-sec:timing}
+Does the cost of sorting the partial grid outweigh the saving from fewer rounds? We timed a C++17 implementation of Algorithm~2 alongside the earlier multi-round algorithm and optimized heap merging on the same machine as in Section~5.1. Both randomized methods share field arithmetic, Krylov routines, and fingerprint grouping. The fixed schedule in~\cite{original} samples $6d$ pairs of active cells in each of $\lceil\log_2\log_2(n+2)\rceil$ rounds. The new method runs one copy of Algorithm~2. Both cache integer sums for comparisons and write triples of the same type. The amplification in Section~\ref{en-sec:tail} is used only for the tail bound.
+
+After one warm-up per method and input, we timed each of the six execution orders once. Each seed (55, 1729, 20261128) was used for two orders that reverse each other. Input generation precedes timing and all output triples are checked afterwards. Both ratios in Table~\ref{en-tab:native} use unrounded medians.
+
+Across the four two-scale inputs, median time for repeated sampling was 1.36 to 2.13 times that for the single batch. At $n=4096$, the multi-round method retained exactly $S=1{,}546{,}738$ representatives. One batch left between 1,550,643 and 1,566,901. Sorting some redundant items let us dispense with the later scans and grouping passes. Median time fell from 5.76 to 3.54~s. The optimized heap remained faster than both at 0.803~s.
+
+\begin{table}[H]\centering
+\cnentablecaption{三种方法在同一批输入上的用时中位数 (ms)}{Median running times on the same inputs (ms)}
+\label{en-tab:native}\papertabletype\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\paperdisplaywidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+Input & $n$ & $S$ & Heap (H) & Multi-round (M) & One batch (F) & M/F & F/H\\\midrule
+scales & 256 & 11674 & 2.25 & 17.42 & 12.84 & 1.36 & 5.71 \\
+scales & 512 & 43559 & 9.70 & 69.15 & 32.43 & 2.13 & 3.34 \\
+scales & 1024 & 125581 & 42.78 & 280.95 & 139.31 & 2.02 & 3.26 \\
+scales & 4096 & 1546738 & 802.97 & 5764.17 & 3540.81 & 1.63 & 4.41 \\
+Original & 256 & 4336 & 2.52 & 24.45 & 8.85 & 2.76 & 3.51 \\
+Original & 1024 & 33760 & 49.07 & 249.89 & 154.85 & 1.61 & 3.16 \\
+Original & 4096 & 266176 & 947.82 & 5563.50 & 4111.53 & 1.35 & 4.34 \\
+Symmetric & 512 & 5358 & 10.24 & 54.65 & 30.95 & 1.77 & 3.02 \\
+blocks & 112 & 6648 & 0.20 & 3.92 & 2.38 & 1.65 & 11.90 \\
+distinct & 1024 & 1048576 & 38.75 & 319.48 & 173.49 & 1.84 & 4.48 \\
+\bottomrule\end{tabular*}
+\papertabnote{Each median uses six runs. The ratios use unrounded medians. H replaces the heap root, M runs the fixed schedule of the earlier algorithm, and F is one copy of Algorithm~2.}
+\end{table}
+
+
+Aggregating the six single-batch runs on this input, the partial sort and forest accounted for 11.3\% of total time, staircase sampling and assembling the equations for 5.5\%, prime and kernel sampling for 34.9\%, radix grouping and verification for 34.1\%, and sorting and output for 10.2\%. The remainder includes array setup and cleanup. Grouping and verification now take nearly as much time as kernel sampling.
+
+\subsection{Variation across seeds}
+Table~\ref{en-tab:robust} reports 20 additional runs of the single-batch implementation per input, with seeds 55 through 74. At $n=4096$ on scales, all 20 runs retained more than $S$ representatives, with at most 28,191 extra. The final sort gave tied representatives the same rank, and all 20 outputs passed validation.
+
+\begin{table}[H]\centering
+\cnentablecaption{单批算法在 20 个种子下的代表数、指纹维数与用时}{Representatives, fingerprint dimensions and running time over 20 seeds}
+\label{en-tab:robust}\papertabletype\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\paperdisplaywidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+Input & $n$ & $R=S$ & Median $R$ & Range of $R$ & 1/2/3 dims & Median (ms) & IQR (ms) \\\midrule
+scales & 256 & 5/20 & 11916 & 11674--12882 & 16/4/0 & 8.13 & 0.85 \\
+scales & 512 & 15/20 & 43559 & 43559--44308 & 20/0/0 & 31.64 & 0.77 \\
+scales & 1024 & 8/20 & 126540.5 & 125581--127602 & 19/1/0 & 138.61 & 3.03 \\
+scales & 4096 & 0/20 & 1558759 & 1550643--1574929 & 17/3/0 & 3517.04 & 93.57 \\
+Original & 256 & 6/20 & 4592 & 4336--5357 & 16/4/0 & 8.37 & 0.87 \\
+Original & 1024 & 1/20 & 36829.5 & 33760--37856 & 15/5/0 & 154.54 & 27.71 \\
+Original & 4096 & 0/20 & 305076 & 286652--319402 & 13/7/0 & 4157.06 & 2620.25 \\
+Symmetric & 512 & 4/20 & 5870 & 5358--6894 & 19/1/0 & 30.94 & 1.03 \\
+blocks & 112 & 1/20 & 6861 & 6648--7500 & 0/20/0 & 2.38 & 0.17 \\
+distinct & 1024 & 20/20 & 1048576 & 1048576--1048576 & 0/19/1 & 173.47 & 6.53 \\
+\bottomrule\end{tabular*}
+\papertabnote{The three counts give runs using one, two and three dimensions. The IQR is the difference between the 75th and 25th percentiles, using linear interpolation at zero-based ranks $19q$ for quantile $q$.}
+\end{table}
+
+
+The two timing studies use different seed schedules. For instance, on scales with $n=256$ the paired schedule needed two dimensions in four of six runs. In the 20-seed study, only four of twenty runs used two dimensions. The respective medians were 12.84 and 8.13~ms.
+
+\Needspace{5\baselineskip}
+The timing spread on the original construction of Example~1 at $n=4096$ is particularly wide. The 13 runs that passed in one dimension had median time 4.12~s. The seven that used two had median time 6.93~s. A second component requires another kernel vector and another pass over the grid. On distinct, there is nothing to merge. All 20 runs ended with $R=S=N$, with 19 using two components and one using three.
+\subsection{Order and structural checks}
+We enumerated all 811 equal-length pairs of nondecreasing arrays of lengths 1 through 5 over $\{-1,0,2\}$ and tested 100 rational and 16 skewed cases. For $X=Y=(0,\ldots,n-1)$ at $n=2,3,4$ we tried all 336 marking patterns. On collision we forced every modulus to 2. All 12 runs fell back to sorting individual cells after eight checks. The outputs of all these tests and all 144 runs in Table~\ref{en-tab:paired} agreed with independent full sorts.
+
+For Section~\ref{en-sec:weight}, we took each axis to be a subset of $\{0,\ldots,5\}$ of size at most four containing zero. Across 676 pairs of sets and 68,644 marking patterns we found 55,474 nonempty candidate sets. Exactly 76 attained total weight three. On three small grids, enumerating the possible row spaces after sampling and summing their probabilities gave 448 checks of~\eqref{en-eq:coverage} over the fields of orders 2 and 3.
+
+We also cross-checked the C++ and Python implementations on 928 inputs. Forest edge counts, row counts, dimensions, sparse product counts, fallbacks, and final representative counts agreed. These cases included the 811 small pairs, 100 random integer inputs, 12 forced modulus-2 controls, four structured inputs, and one near the signed integer limits. Two additional inputs would have overflowed the respective endpoints of the signed 64-bit range. Both were rejected before generating the sums.
+\FloatBarrier

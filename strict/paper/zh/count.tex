@@ -1,0 +1,144 @@
+\subsection{森林约束与样本的增量秩}\label{zh-sec:rank}
+
+固定标记集 $F$ 和素数 $p$. 为了看清森林中一条边对等式的作用，先把所有标记坐标暂时置零. 这时，$\G_F$ 中的格只剩一个未标记的坐标，或两端都已置零. 一条边所对应的四项等式便化成两个坐标相等，或一个坐标等于零.
+
+借鉴 Dvir 等\upcite{dsw} 以连通分量估计投影后维数的做法，令 $W$ 为森林行与标记标签的单位向量共同张成的子空间，即
+\[
+        W=\rowsp_{\Fp}(B)+\operatorname{span}_{\Fp}\{\mathbf e_i:i\in F\}\text{.}
+\]
+用横线表示模 $W$ 后在商空间中的像，并令 $\overline{\mathbf e}_{\star}=0$. 对每个列入的格 $z$，有 $\overline{\mathbf v}_z=\overline{\mathbf e}_{g(z)}$. 森林中的边使同一连通分量内各顶点的单位向量有相同的像. 以下把标记标签也归入 $\star$ 所在的分量，记为 $D_\star$. 取商只用于估计秩，矩阵 $B$ 中保存的仍是完整的四项等式.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  vert/.style={circle,draw=teal,fill=teal!6,minimum size=6.3mm,inner sep=0pt},
+  edge/.style={draw=teal,line width=.9pt},lab/.style={fill=white,inner sep=1.1pt,font=\footnotesize}]
+\begin{scope}[x=.70cm,y=.66cm]
+ \fill[teal!12] (0,3) rectangle (5,5);
+ \fill[teal!12] (0,0) rectangle (1,3);
+ \fill[teal!23] (0,3) rectangle (1,5);
+ \draw[gridline,thin,step=1] (0,0) grid (5,5);
+ \foreach \i/\a in {0/0,1/1,2/3,3/4,4/7}{
+   \node at (-.48,4.5-\i) {$X_{\i}$};
+   \node at (.5+\i,5.48) {$Y_{\i}$};
+   \foreach \j/\b in {0/0,1/1,2/3,3/4,4/7}{
+    \pgfmathtruncatemacro{\val}{\a+\b}
+    \node at (.5+\j,4.5-\i) {$\val$};
+   }
+ }
+ \foreach \i/\j in {2/4,4/2}{\draw[orange,line width=1pt,rounded corners=2pt] (\j+.06,4-\i+.06) rectangle (\j+.94,5-\i-.06);}
+ \draw[teal,line width=1pt] (0,0)--(1,0)--(1,3)--(5,3)--(5,5)--(0,5)--cycle;
+\end{scope}
+\draw[gridline] (4.06,-.05)--(4.06,3.7);
+\draw[gridline] (9.1,-.05)--(9.1,3.7);
+\foreach \a/\b in {4.85/8.27}{
+  \draw[edge] (\a,3.22)--node[lab]{1}(\b,3.22);
+  \node[vert] at (\a,3.22) {$\star$};
+  \node[vert] at (\b,3.22) {$Y_1$};
+  \draw[edge] (\a,1.80)--node[lab]{3}(6.02,1.80)--node[lab]{4}(7.13,1.80)--node[lab]{4}(\b,1.80);
+  \node[vert] at (\a,1.80) {$X_2$};
+  \node[vert] at (6.02,1.80) {$Y_2$};
+  \node[vert] at (7.13,1.80) {$Y_3$};
+  \node[vert] at (\b,1.80) {$X_3$};
+  \draw[edge] (\a,.38)--node[lab]{7}(\b,.38);
+  \node[vert] at (\a,.38) {$X_4$};
+  \node[vert] at (\b,.38) {$Y_4$};
+}
+\node[align=center] at (11.60,3.21) {$\overline{\mathbf e}_{Y_1}=0$};
+\node at (11.60,2.43) {$\overline{\mathbf e}_{X_2}=\overline{\mathbf e}_{Y_2}=u$};
+\node at (11.60,1.78) {$\overline{\mathbf e}_{X_4}=\overline{\mathbf e}_{Y_4}=v$};
+\draw[orange!65] (9.70,1.30)--(13.48,1.30);
+\node[black] at (11.60,.84) {$\overline{\mathbf v}_{(2,4)}=u+v$};
+\node[black] at (11.60,.27) {$\overline{\mathbf v}_{(4,2)}=v+u$};
+\node at (1.61,-.59) {\lang{(a) Marked rows and column}{(a) 标记的行与列}};
+\node at (6.55,-.59) {\lang{(b) Forest edges by sum}{(b) 森林及各边对应的和值}};
+\node at (11.60,-.59) {\lang{(c) Cancellation in the quotient}{(c) 商空间中的抵消}};
+\end{tikzpicture}
+\cnenfigcaption{由标记行列构造森林. 两个方框内的格均未参加初次排序.}{Building the forest. Neither outlined cell belongs to the initial sort.}
+\label{zh-fig:forest}
+\end{figure}
+
+
+图~\ref{zh-fig:forest} 中取 $X=Y=(0,1,3,4,7)$，标记 $X_0,X_1,Y_0$，下标从 0 开始. 和值为 4 的四个格中，$(2,1)$ 不在标记行列上. 参加初次排序的三个格为 $(0,3),(1,2),(3,0)$，它们的未标记端分别为 $Y_3,Y_2,X_3$. 因此以 $Y_3$ 为起点连出两条边. 和值为 3 的等式还连起 $X_2,Y_2$. 记这个分量中单位向量的像为 $u$，记 $X_4,Y_4$ 所在分量对应的像为 $v$. 于是图中两个方框所示格的差行在商空间中的像为 $(u+v)-(v+u)=0$.
+
+考察任一非平凡等式 $s(z)=s(w)$. 若一个分量在等号两侧各出现一次，则它在差行中对应的两项恰好抵消. 我们将 $D_\star$ 以外含少于 $T$ 个标签的分量称为小分量，并把以下两种等式列为例外.
+
+\paperstep{2.1em}{1.}{某个标签 $v$ 不在 $D_\star$ 中，且与等号另一侧的两个标签都不连通. 称 $v$ 为这条等式的见证.}
+\paperstep{2.1em}{2.}{某个小分量含有这条等式的四个标签中的至少三个.}
+
+两类例外可以重合. 其余等式称为普通等式，零差行也归入此类. 记 $\delta(F)$ 为按第~\ref{zh-sec:batch} 节的规则抽到例外等式的概率.
+
+\begin{lemma}[增量秩与抽样]\label{zh-lem:rank}
+在任一素域上，将全部普通等式的差行加入 $B$，秩至多增加 $r(F)=|F|+\lfloor d/T\rfloor$. 在构造 $A$ 的 $d$ 次抽样之外，按同一规则再独立抽取一条差行 $c$，则
+\begin{equation}\label{zh-eq:coverage}
+    \Pr[c\notin\rowsp_{\Fp}(A)\mid F,p]\le \delta(F)+\frac{r(F)}{d+1}\text{.}
+\end{equation}
+\end{lemma}
+
+\begin{paperproof}
+零差行不影响秩. 对任一非平凡的普通等式，其中出现的每个小分量都在等号两侧各出现一次. 否则，若它只出现在一侧，就有第一类例外，若它出现三次或四次，则有第二类例外. 因而在商空间中，小分量的贡献全部抵消，$D_\star$ 的贡献为零. 剩下的每个分量至少含 $T$ 个标签，各贡献至多一个维数，合计至多 $\lfloor d/T\rfloor$ 维. 将取商时一并去掉的 $|F|$ 个单位向量计入，得到所述增量秩界.
+
+把 $d+1$ 次抽样所得的差行按原次序排在 $B$ 下方. 在普通差行中，标出所有删去该行便会使整个矩阵降秩的位置. 这些行在模 $B$ 的行空间所得的商空间中线性无关，否则其中一行可以由 $B$ 和其余各行表示. 因此标出的位置至多有 $r(F)$ 个. 给定 $F,p$ 后，各次抽样独立同分布，依可交换性\upcite{r13}，最后一个位置被标出的概率至多为 $r(F)/(d+1)$. 再加上最后一条等式属于例外的概率，即得式~\eqref{zh-eq:coverage}. 这里的概率对前 $d$ 次抽样和最后一次抽样一并计算.
+\end{paperproof}
+
+若直接以列数 $d$ 估计秩的增量，式~\eqref{zh-eq:coverage} 中的分数就会变为 $d/(d+1)$，随 $n$ 增长未必趋于零. 引入森林后，由 $\E |F|=d/T$ 可知，式~\eqref{zh-eq:coverage} 右端第二项的期望小于 $2/T$. 下面估计第一项. 同一和值出现得越多，它对应的等式也越多，但抽到其中某一条特定等式的机会反而越小.
+
+\subsection{例外等式的加权计数}\label{zh-sec:weight}
+
+对于和值为 $s$ 的两个不同格 $z,w$，将两种抽取顺序的概率相加，得到 $2/(Pm_s)$. 以下不区分等式两边的次序，给这条等式 $e$ 赋权 $w_e=2/m_s$. 由于 $m_s\ge 2$，每条非平凡等式的权重至多为 1. 对同一和值的全部等式求和，恰有 $\binom{m_s}{2}\cdot 2/m_s=m_s-1$，等于这个等值类中可消去的代表数. 全部例外等式的权重之和则为 $P\delta(F)$.
+
+\begin{lemma}[例外等式的总权重]\label{zh-lem:weight}
+每个标签以概率 $1/T$ 独立标记时，有
+\begin{equation}\label{zh-eq:weight}
+                   P\,\E_F\delta(F)\le 3dT^3+\frac{dT^2}{4}\text{.}
+\end{equation}
+\end{lemma}
+\begin{paperproof}
+\proofguide{第一类例外}固定一个见证 $v$. 把含 $v$ 的格写在左边，并用标签代指相应的坐标值，这条等式就唯一地写成
+\[
+                        v+\alpha=u+\beta\text{，}
+\]
+其中 $u$ 与 $v$ 同轴，$\alpha,\beta$ 在另一轴上. 记 $D_e=\{\alpha,u,\beta\}$. 若把 $D_e$ 中的标签全部加入标记集 $F$，则左侧的格对应 $v$，右侧的格对应 $\star$，二者在新森林中必定连通. 我们把 $(F,e)$ 映到 $G=F\cup D_e$，固定 $v,G$，把具有这种原像的等式称为候选等式.
+
+\proofguide{候选等式的交叉关系}两条候选等式 $e_i,e_j$ 若有 $\alpha_i\ne\alpha_j$，则必有
+\begin{equation}\label{zh-eq:cross}
+               \alpha_i=\beta_j\quad\text{或}\quad\alpha_j=\beta_i\text{.}
+\end{equation}
+假设这两个等式都不成立. 此时 $D_{e_i},D_{e_j}$ 只能在 $u_i=u_j$ 或 $\beta_i=\beta_j$ 处相交. 若两处都相交，则 $\alpha_i=\alpha_j$. 取一个标记集 $F_i$，使 $v$ 在 $F_i$ 下见证 $e_i$ 且 $F_i\cup D_{e_i}=G$. 因 $D_{e_j}\subseteq G$，$D_{e_j}\setminus D_{e_i}$ 中的标签都已标记. 若 $D_{e_j}$ 的三个标签都已标记，$e_j$ 使 $v$ 与 $\star$ 连通. 若还剩一个未标记的标签，它只能是两式共有的 $u_i$ 或 $\beta_i$，此时 $e_j$ 使 $v$ 与这个标签连通. 两种情形都与 $v$ 见证 $e_i$ 矛盾，故式~\eqref{zh-eq:cross} 成立.
+
+\proofguide{固定 $v,G$ 后的总权重}按 $\alpha$ 对候选等式分组. 同一组的和值 $s=v+\alpha$ 已定，右侧至多有 $m_s-1$ 种选法，因而每组总权重至多为 $2(m_s-1)/m_s<2$. 任取两组，式~\eqref{zh-eq:cross} 要求其中至少一组的所有 $\beta$ 都等于另一组的 $\alpha$，否则各取一条不满足此条件的等式便得到矛盾. 固定 $v,\alpha,\beta$ 后 $u$ 唯一确定，所以这一组只有一条等式. 由于该式的 $\beta$ 已定，与这一组配对的另一组也就唯一确定.
+
+设共有 $h$ 组，其中 $t$ 组只含一条等式. 对每对组，任选一个符合上述条件的单条等式作为代表. 两对不同的组不会选中同一条等式，因此 $\binom h2\le t\le h$. 于是 $h\le3$，给定 $v,G$ 时的候选总权重满足
+\[
+                   \sum_e w_e\le 2(h-t)+t\le 2h-\binom h2\le 3\text{.}
+\]
+
+\Needspace{5\baselineskip}
+\proofguide{原像的概率}记 $\mu(F)$ 为恰好标记集合 $F$ 的概率. 对给定的 $G,e$，原像只能是 $F=G\setminus J$，其中 $J\subseteq D_e$. 将一个标记标签改为未标记，概率便变为原来的 $T-1$ 倍，故
+\[
+   \sum_{F:\,F\cup D_e=G}\mu(F)
+   \le \mu(G)\sum_{J\subseteq D_e}(T-1)^{|J|}
+   =T^3\mu(G)\text{.}
+\]
+乘以 $w_e$，先对 $G$ 的所有候选等式求和，再对 $G$ 求和，固定 $v$ 所见证的等式的期望总权重至多为 $3T^3$. 同一条等式可以有多个见证. 对每个实际见证各计一次，每条第一类例外至少计一次，于是总权重的期望至多为 $3dT^3$.
+
+\Needspace{7\baselineskip}
+\proofguide{第二类例外}设一个小分量在两轴上分别含有 $x,y$ 个标签，$c=x+y\ge3$. 从中选出同一轴上的两个标签和另一轴上的一个标签. 指定单个标签与前两个标签中的哪一个同侧，第四个坐标值就已确定，而该轴上的各坐标互异. 因此这样的等式条数至多为
+\[
+                 2\binom x2y+2\binom y2x=xy(c-2)\le cT^2/4\text{.}
+\]
+每条权重至多为 1，对所有小分量求和至多为 $dT^2/4$. 两类上界相加即得式~\eqref{zh-eq:weight}.
+\end{paperproof}
+
+
+\begin{example}[候选总权重可以达到 3]\label{zh-ex:tight}
+取 $X=(-1,0,2)$、$Y=(0,1,2)$，本例用坐标值作下标. 令 $v=X_0$，$G$ 包含除 $v$ 外的所有标签. 考察
+\[
+ X_0+Y_0=X_{-1}+Y_1,\qquad
+ X_0+Y_1=X_{-1}+Y_2,\qquad
+ X_0+Y_2=X_2+Y_0.
+\]
+对其中每条等式 $e$，分别取 $F=G\setminus D_e$. 三种标记集依次为
+$\{X_2,Y_2\}$、$\{X_2,Y_0\}$ 和 $\{X_{-1},Y_1\}$.
+在相应的森林中，$v$ 均不与 $\star$ 及等号右侧的标签连通，故三式都是候选. 三个和值各出现两次，每条等式的权重均为 1.
+\end{example}

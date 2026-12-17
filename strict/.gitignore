@@ -1,0 +1,7 @@
+bench/run.exe
+bench/run
+bench/rerun/
+/paper/*.aux
+/paper/*.log
+/paper/*.out
+/paper/main.pdf

@@ -1,0 +1,81 @@
+\section{确定性平衡行归并}
+
+\subsection{行块的归并}
+把同一行中和值相等的项按列号串成下标链. 每条链对应一条记录，只需保存首尾指针. 比较两条记录时，取两条链的首个格比较和值. 归并相邻行块时，若左右两条记录的和值相等，只需将左链尾结点的后继指向右链的首结点，即可在常数时间内完成拼接.
+
+\begin{paperalgorithm}{DeterministicRowTreeSort}{zh-alg:rowmerge}
+\noindent\textbf{输入}\quad 数组长度 $n$ 和式~\eqref{zh-eq:test} 的比较接口. \quad\textbf{输出}\quad 按 $(X_i+Y_j,i,j)$ 的字典序排定的全部下标对. \par\nopagebreak
+\begin{algorithmic}[1]\paperlinenumbers
+\FOR{$i=0,\ldots,n-1$}
+\STATE 按列号递增扫描第 $i$ 行，把连续同值项的下标对接成链，将记录 $(\mathrm{head},\mathrm{tail})$ 写入第 $i$ 行的记录表.
+\ENDFOR
+\STATE 把各行记录表作为叶结点.
+\WHILE{本层仍有多个行块}
+\FOR{从左到右依次配成的每一对相邻行块}
+\WHILE{两表均有未读记录}
+\IF{两表头和值相等}
+\STATE 将左链尾接到右链首，在父表中追加 $(\mathrm{head}_{L},\mathrm{tail}_{R})$，两表各前进一步.
+\ELSE
+\STATE 将和值较小的表头追加到父表，只推进相应的指针.
+\ENDIF
+\ENDWHILE
+\STATE 将未读记录依次追加到父表.
+\ENDFOR
+\STATE 若有未配对的行块，将其记录表直接传至下一层. 释放已归并的子表，保留下标链.
+\ENDWHILE
+\FOR{根表中的每条记录 (按和值递增)}
+\STATE 沿下标链依次输出 $(i,j)$.
+\ENDFOR
+\end{algorithmic}
+\end{paperalgorithm}
+\FloatBarrier
+
+\subsection{按和值出现的行数与和集大小估计时间}
+\Needspace{4\baselineskip}\begin{theorem}[确定性平衡行归并上界]\label{zh-thm:row}
+
+记 $r_v$ 为和矩阵中至少包含一次和值$v$的行数，$S$为不同和值总数. 算法~1按定义~1 的次序输出全部下标对，工作空间为$O(N)$，最坏总时间有如下两个上界
+
+\[O\left( N + \sum_{v}{r_{v}\,\log(n/r_{v})} \right)\quad\text{与}\quad O\left( N\lbrack 1 + \log_{2}(1 + S/n)\rbrack \right)\text{.}\]
+
+$S=O(n)$ 时，结合写出全部 $N$ 项的 $\Omega(N)$ 下界，最坏总时间为 $\Theta(N)$. 即使 $S=n^{1+o(1)}$，总时间仍为 $o(N\log n)$.
+
+\end{theorem}
+\begin{paperproof}每行和值非降，叶表中同值项的下标链按列号递增. 归并时，左块的行号都小于右块，同值记录按左链在前拼接便能保持 $(i,j)$ 的字典序，故根表按和值递增逐链输出即得全序.
+
+建叶和输出各遍历 $N$ 个下标结点一次. 父表按两子表的实际记录总数预留容量，未用区域无须清零，落单表只移交指针. 每层费用因此至多与行块数和实际读入的记录数之和成正比，逐层释放子表后，连同下标链共用 $O(N)$ 空间.
+
+从叶层向上数，第 $\ell$ 层有 $b_\ell=\lceil n/2^\ell\rceil$ 个非空行块. 和值 $v$ 出现在 $r_v$ 行中，在该层至多占 $\min(r_v,b_\ell)$ 条记录. 令 $j_v=\lceil\log_2(n/r_v)\rceil$. 直到第 $j_v$ 层，每层按 $r_v$ 条计，此后的各层按行块数计. 由于 $b_\ell\le 2n/2^\ell$，有
+\[
+ \sum_{\ell=0}^{\lceil\log_2 n\rceil}\min(r_v,b_\ell)
+ \le (j_v+1)r_v+2n\sum_{\ell>j_v}2^{-\ell}
+ \le (j_v+3)r_v.
+\]
+各行块数之和为 $O(n)$，对各和值求和并计入建叶与输出，即得第一界.
+
+\Needspace{5\baselineskip}
+也可以直接逐层求和. 每个行块内不同记录的和值互异，第 $\ell$ 层至多有 $\min(N,b_\ell S)$ 条记录. 令 $\ell_0=\lceil\log_2(1+S/n)\rceil$. 计至第 $\ell_0$ 层，记录总数至多为 $(\ell_0+1)N$. 此后各层由 $b_\ell\le 2n/2^\ell$ 可得
+\[
+   \sum_{\ell=\ell_0+1}^{\lceil\log_2 n\rceil}b_\ell S
+   \le 2nS\sum_{\ell>\ell_0}2^{-\ell}=2nS\,2^{-\ell_0}<2N\text{.}
+\]
+两段合计即得第二个上界.
+\end{paperproof}
+
+\Needspace{9\baselineskip}
+\subsection{未知离群坐标}
+两个数组各有少量坐标远离其余各项时，不同和值数可能大幅增加. 这些坐标影响的格数却有直接的上界，可以单独计入归并开销.
+
+\Needspace{4\baselineskip}\begin{corollary}[未知离群坐标容错]\label{zh-cor:outlier}
+
+从 $X$ 与 $Y$ 中各删去至多 $k$ 个坐标，记剩余子阵的不同和值数为 $S_0$. 对任意这样的删去方案，算法~1 的确定性总时间均满足
+
+\[O\left( N\lbrack 1 + \log_{2}(1 + S_{0}/n)\rbrack + kn\,\log\, n \right)\text{.}\]
+
+算法无需预知 $k$ 或离群位置. 只要存在一种删去方案使 $S_0=O(n)$ 且 $k=O(n/\log n)$，结合写出全部 $N$ 项所需的 $\Omega(N)$ 时间，最坏总时间即为 $\Theta(N)$.
+
+\end{corollary}
+\begin{paperproof}只要下标链中有一个格来自保留子阵，这条记录的和值就属于该子阵的和集. 因此在第$\ell$层，每个行块至多有$S_{0}$条这样的记录，整层至多有$\min(N,\lceil n/2^{\ell}\rceil S_{0})$条. 按定理~1 的方法逐层求和，得到上界中的第一项.
+其余记录的下标链只含被删行或被删列中的格. 这样的格总共至多有$2kn$个，同一层中各条下标链又互不相交，因此每层至多增加$2kn$条记录. 对全部$O(\log\, n)$层求和便得到第二项.
+\end{paperproof}
+
+\FloatBarrier

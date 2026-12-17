@@ -1,0 +1,25 @@
+\Needspace{12\baselineskip}
+\subsection{A tail bound for total running time}\label{en-sec:tail}
+Writing the answer already costs $N$ steps up to a constant factor. To bound the probability of exceeding the claimed time scale, we isolate the work that can fluctuate beyond it. For example, at least $S$ representatives survive every run, so only the excess $R-S$ can make the final sort larger than a sort of $S$ items.
+
+\begin{corollary}[Running time with high probability]\label{en-cor:tail}
+Let $\tau$ be the running time of Algorithm~\ref{en-alg:fingerprint}. For an absolute constant $C$,
+\begin{equation}\label{en-eq:tail}
+               \Pr\{\tau>C(N+S\log n)\}=O(n^{-1/4}\log n).
+\end{equation}
+For any fixed $c>0$, a constant number of independent copies gives $O_c(N+S\log n)$ time with probability at least $1-n^{-c}$, with the same asymptotic expected time and $O_c(N)$ worst-case space.
+\end{corollary}
+\begin{paperproof}
+Let $U_{\rm rnd}$ include the cost of generating all random choices, including retries and all trial divisions in prime generation. Lemmas~1 and~\ref{en-lem:kernel} give $\E U_{\rm rnd}=O(n\log n)$. Once the choices are supplied, the scans, sparse arithmetic for up to eight components, grouping, verification, and bucket output each have deterministic $O(N)$ cost. Use merge sort for both the listed cells and the surviving representatives. For constants $C_0,C_1$, every terminating run satisfies
+\[
+ \tau\le C_0(N+S\log n)+Z,\qquad
+ Z=C_1(M_F+R-S)\log n+U_{\rm rnd}.
+\]
+Here $M_F=|\G_F|$ and $R\ge S$, so $Z\ge0$. Equation~\eqref{en-eq:partial} and Lemma~\ref{en-lem:reps} give $\E Z=O(n^{7/4}\log n)$. With $C=C_0+1$, exceeding the time threshold requires $Z>N$. Markov's inequality applied to $Z$ proves~\eqref{en-eq:tail}.
+
+Fix an integer $k>4c$. Interleave $k$ independent copies in round-robin order, advancing each by one step at a time. Each writes to a private buffer. Return the first completed buffer, spending at most $O(N)$ additional time to emit its contents. If any copy finishes in $C(N+S\log n)$ steps, the simulation takes $O(k(N+S\log n))$ time. Independence bounds the probability that every copy exceeds its threshold by
+\[
+                 \bigl(O(n^{-1/4}\log n)\bigr)^k=o(n^{-c}).
+\]
+Increasing the time constant covers the finitely many smaller sizes. The simulation takes at most $k$ times as many steps as the first copy would take alone, preserving the expected bound. Each copy verifies its own merges. Choosing the first to finish requires no estimate of $S$ and preserves exactness.
+\end{paperproof}

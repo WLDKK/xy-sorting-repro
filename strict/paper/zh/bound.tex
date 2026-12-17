@@ -1,0 +1,77 @@
+\subsection{收尾排序的规模与总时间}\label{zh-sec:bound}
+
+为便于分析，设想算法~2 事先抽足八个指纹分量. 各维独立抽取素数，每次求核向量也使用新的随机位. 同值格的指纹不同，会多留一些代表. 异值格的指纹相同，则需要继续细分，直到所有组都通过核验，或用完八个分量后退回逐格排序.
+
+\begin{lemma}[收尾代表数]\label{zh-lem:reps}
+记 $R$ 为算法~2 最后参与比较排序的代表数. 对每个固定输入，均有
+\begin{equation}\label{zh-eq:R}
+               \E R\le S+O(dT^3+P/T)=S+O(n^{7/4})\text{.}
+\end{equation}
+\end{lemma}
+
+\begin{paperproof}
+\proofguide{同一和值分成的组数}固定完整的八维指纹. 在 $C_s$ 中，各指纹组所占的比例记为 $q_{s,1},q_{s,2},\ldots$. 保留其中一个最大的组，令 $K$ 为各等值类中落在所选最大组以外的格数之和，即
+\[
+                      K=\sum_s m_s(1-\max_j q_{s,j})\text{.}
+\]
+按第~\ref{zh-sec:batch} 节的规则独立再抽一对同值格，第一格落在 $C_s$ 的概率为 $m_s/P$. 在此条件下，两格独立均匀地取自 $C_s$，二者指纹不同的概率为
+\[
+                 1-\sum_j q_{s,j}^2\ge 1-\max_j q_{s,j}\text{.}
+\]
+故在给定指纹后，这次抽样得到不同指纹的概率至少为 $K/P$.
+
+另一方面，对任意一个分量，只要新差行属于 $\rowsp_{\Fp}(A)$，它与抽出的核向量就必然正交，两格在该分量上取值相同. 由引理~\ref{zh-lem:rank}，对八个分量取并界，再由引理~\ref{zh-lem:weight} 得
+\begin{equation}\label{zh-eq:K}
+   \E K\le 8P\left(\E\delta(F)+\frac{\E r(F)}{d+1}\right)
+         \le 8\left(3dT^3+\frac{dT^2}{4}+\frac{2Pd}{T(d+1)}\right)\text{.}
+\end{equation}
+各等值类各取一个最大组，共 $S$ 组，其余每组至少含一个格，合计至多 $K$ 组. 若某个指纹前缀已通过核验，继续增加分量只会把现有的组分得更细. 因此，只要核验通过，就有 $R\le S+K$.
+
+\proofguide{不同和值落在同一组的概率}固定标记集与矩阵 $A$，取任意两个和值不同的格 $z,w$，令 $c=\vz-\vw$. 真实坐标向量 $x$ 满足 $Ax=0$ 而 $cx\ne0$，所以 $c\notin\rowsp_{\mathbb Q}(A)$. 令 $\rho_{\mathbb Q}=\rk_{\mathbb Q}(A)$，在 $A$ 下添入 $c$ 后取一个非零的 $\rho_{\mathbb Q}+1$ 阶子式 $\Delta$. 每行的欧氏范数至多为 2，由 Hadamard 不等式有 $|\Delta|\le 2^d$.
+
+只要 $p\nmid\Delta$，增广矩阵在模 $p$ 后的秩至少为 $\rho_{\mathbb Q}+1$，而 $A$ 的秩至多为 $\rho_{\mathbb Q}$. 因此 $f\mapsto cf$ 在 $\ker_{\Fp}A$ 上是非零线性泛函，均匀抽取核向量时，$cf=0$ 的概率恰为 $1/p$. 区间 $[H,2H)$ 中至多有 $d/\log_2 H$ 个素数整除 $\Delta$，该区间内共有 $\Omega(H/\log H)$ 个素数. 计入引理~\ref{zh-lem:kernel} 的失败概率，单个分量碰撞的概率至多为
+\[
+                 O(d/H)+4d/H+1/H=O(1/n)\text{.}
+\]
+给定 $F,A$ 后，各分量独立，同一对异值格在八个分量上都碰撞的概率为 $O(n^{-8})$. 对不足 $n^4$ 对格求和，八维仍未通过核验的概率为 $O(n^{-4})$.
+
+核验失败时至多保留 $P$ 个代表. 结合式~\eqref{zh-eq:K}，得到
+\[
+          \E R\le S+\E K+P\cdot O(n^{-4})
+                \le S+O(dT^3+P/T)\text{.}
+\]
+这也解释了标记概率的选择. 利用 $d\le 2n$ 和 $P\le n^2$，两项分别由 $2nT^3$ 和 $n^2/T$ 控制. 令 $nT^3=n^2/T$ 得 $T=n^{1/4}$. 向上取整到 2 的幂后 $n^{1/4}\le T<2n^{1/4}$，两项均为 $O(n^{7/4})$. 此时每个标签用 $\log_2 T$ 位即可决定是否标记.
+\end{paperproof}
+
+\Needspace{6\baselineskip}
+\begin{theorem}[严格成对和比较下的全输出排序]\label{zh-thm:main}
+算法~\ref{zh-alg:fingerprint} 无需预知 $S$，对任意固定输入，以概率 1 终止，输出的下标对次序总是正确的. 它只通过式~\eqref{zh-eq:test} 访问实数输入，期望总时间为
+\[
+                         O(N+S\log n)\text{，}
+\]
+最坏空间为 $O(N)$ 个机器字，期望使用 $O(n\log n)$ 个公平随机位. 当 $S=O(N/\log n)$ 时，期望总时间为 $\Theta(N)$.
+\end{theorem}
+
+\begin{paperproof}
+各格与其代表的和值相同，这一点由分组后的逐项比较保证. 排序时将同值代表赋予同一秩，恢复原下标时按 $i$ 递增、同行按 $j$ 递增的次序访问全部下标对. 每个下标对恰好进入一个桶，桶内次序即为原下标对的字典序，按秩依次输出便得到所求全序.
+
+设 $M_F=|\G_F|$. 预先列出标记列的编号，枚举所选格只需 $O(n+M_F)$ 时间. 两轴去重、生成标记、列出所选格后，用比较排序排定这 $M_F$ 个格. 并查集按分量大小合并，每次查找至多用 $O(\log n)$ 时间. 由式~\eqref{zh-eq:partial}，到森林建成为止的期望时间为
+\[
+           O\bigl((d+\E M_F)\log n+n\bigr)
+              =O\bigl((n+N/T)\log n\bigr)=O(N)\text{.}
+\]
+其后 $d$ 次阶梯扫描至多访问 $d^2$ 个格. 由引理~1，抽取同值格对的期望时间为 $O(d\log n)$. 差行按四个标签排序去重，所需时间为 $O(d\log d)$.
+
+由引理~\ref{zh-lem:kernel}，每个指纹分量的素数抽取与核采样共需 $O(n\log n+d^2)$ 期望时间. 在上一次的排列上按新分量稳定排序，相同新分量的格保留原有相对次序，故前缀相同的格连续出现. 整数分发与逐组核验每维共需 $O(P+n)$ 时间. 至多计算八维，合计期望时间为 $O(N)$.
+
+最后按和值排序 $R$ 个代表，随后分桶写出. 由引理~\ref{zh-lem:reps}，这两步的期望时间为
+\[
+       O(N+\E R\log n)
+       = O(N+S\log n+n^{7/4}\log n)
+       = O(N+S\log n)\text{.}
+\]
+即使全部行列都被标记，待排序的格也不超过 $N$ 个. 每格只存常数个下标、指纹分量和桶指针，连同共享整数表、稀疏矩阵和输出缓冲区，峰值空间为 $O(N)$.
+
+标记、抽样和生成随机向量期望共需 $O(n\log n)$ 个随机位. 每次抽素数平均试取 $O(\log n)$ 个奇数，每个用 $O(\log n)$ 位，合计期望使用 $O(\log^2 n)$ 个随机位. 所有拒绝抽样都以概率 1 终止. 当 $S=O(N/\log n)$ 时，上述总时间界与写出 $N$ 个下标对的下界同阶.
+\end{paperproof}
+\FloatBarrier

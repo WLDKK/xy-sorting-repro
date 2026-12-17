@@ -1,0 +1,6 @@
+family,n,runs,T,S,listed_cells_median,forest_rows_median,R_median,excess_median,R_min,R_max,R_eq_S,fields_1,fields_2,fields_ge3,fallbacks
+original,64,9,4,568,1896,93,568,0,568,632,5,7,2,0,0
+original,256,9,4,4336,29824,378,4847,511,4336,5357,2,6,3,0,0
+symmetric,32,9,4,138,478,47,138,0,138,170,8,9,0,0,0
+symmetric,128,9,4,822,7662,187,822,0,822,950,5,8,1,0,0
+symmetric,512,9,8,5358,59660,900,5870,512,5358,6894,2,8,1,0,0

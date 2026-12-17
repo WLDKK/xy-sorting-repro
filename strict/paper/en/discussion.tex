@@ -1,0 +1,46 @@
+\Needspace{9\baselineskip}
+\section{Discussion}
+\subsection{Query model and scope}
+The symmetric construction in Example~1 has $\Theta(n^{3/2})$ sums. Balanced merging takes $\Theta(N\log n)$ time in either orientation, whereas Algorithm~2 takes $\Theta(N)$ expected time. The difference lies in how the two methods use ties across blocks. Balanced merging can concatenate lists only when their blocks meet. An equation retained by the forest can combine with others to identify a tie outside the selected rows and columns.
+
+When $S=\Theta(N)$, even one representative per sum leaves $\Theta(N)$ items to order. Compression of ties alone does not give a sub-$N\log n$ bound from Theorem~\ref{en-thm:main} for general inputs. Zamir~\cite{zamir} uses randomly chosen coordinates and a signed forest to process inequalities by gap size. In the present model the order of all original pair sums need not determine the order of two gaps. A question that remains is how to use inequalities among the pair sums directly to reduce the cost of sorting.
+
+If we allow the bounded-length comparisons and random word operations in Zamir's model~\cite{zamir}, we can interleave his algorithm and Algorithm~2 and take the first answer. Both break ties by original indices. The simulation takes at most twice the steps of the faster run. Without knowing $S$, this gives expected time
+\[
+           O\bigl(N+\min\{S\log n,\,N\log\log n\}\bigr).
+\]
+This combination uses the broader comparison model. Under~\eqref{en-eq:test}, when all sums are distinct the forest has no edges, so an improvement would have to use information beyond equality.
+
+\Needspace{13\baselineskip}
+\subsection{Choosing the marking rate and the primes}
+The two terms in~\eqref{en-eq:K} reflect a tradeoff. Denser marking exposes more ties but lists more cells and costs more marked coordinates in the rank bound. To derandomize this step, one would like to choose rows and columns in $O(N)$ time while keeping both the exceptional weight and the residual rank small.
+
+The choice of prime also affects which cells can be separated. Take both axes equal to
+\[
+              (0,1,2,4,8,16,32,64,128,256,257)
+\]
+and use values as subscripts. Take $x_t+y_0=x_0+y_t$ for each positive entry $t$, the equations $x_{2t}+y_0=x_t+y_t$ for $t=1,2,4,\ldots,128$, and $x_{257}+y_0=x_{256}+y_1$. With no marks these 19 equations can occur in a batch of 22 draws, with three self-pairs. Every solution satisfies
+\[
+                   x_{257}-x_0=257(x_1-x_0).
+\]
+Here $H=256$. If we fix the prime at 257, the cells $(257,0)$ and $(0,0)$ have different sums but identical fingerprints for every kernel vector. Repeating the draw in the same field cannot separate them. Drawing a fresh prime in each dimension controls such collisions in Lemma~\ref{en-lem:reps}.
+
+\subsection{Implementation costs and space}
+In the experiments a single batch sometimes left more representatives yet took less time. A further kernel computation pays off only if the saving in the final sort covers another pass over the grid and the field operations. On the two-scale instance with $n=4096$, grouping and verification together with kernel sampling took 69.0\% of total time. Reducing memory traffic in grouping deserves attention alongside faster sparse products.
+
+Streaming heap merging uses $O(n)$ words. Our two methods use $O(N)$ words in the worst case for index lists or for fingerprints and buckets. A blocked output scheme might reduce this space requirement.
+
+\Needspace{9\baselineskip}
+\section{Conclusion}
+Under comparisons of original pair sums, ties can be handled locally as adjacent row blocks merge or inferred from a sparse collection of equations. Balanced row merging takes deterministic $\Theta(N)$ time for linear support and tolerates $O(n/\log n)$ unknown outliers per axis. For larger sumsets, a forest built from selected rows and columns and a single batch of equal-sum pairs leave at most $S+O(n^{7/4})$ representatives in expectation. This gives $O(N+S\log n)$ expected time. A constant number of independent copies gives the same asymptotic bound with high probability. Both bounds match the output cost when $S=O(N/\log n)$.
+
+\Needspace{10\baselineskip}
+\subsection*{Research and reproducibility notes}
+\noindent\textbf{Versions and materials.}
+This paper extends the multi-round method~\cite{original} and the \href{https://github.com/WLDKK/xy-sorting-repro/releases/tag/strict-v1}{one-batch research note} with a tail bound and controlled experiments. The earlier data are in \href{https://github.com/WLDKK/xy-sorting-repro/releases/tag/v1.4.4}{v1.4.4} and the reference implementation in strict-v1. AI also assisted in developing and checking the one-batch algorithm and its proofs and verifying the experimental results.
+
+\smallskip\noindent\textbf{Funding.} National Natural Science Foundation of China (62606412 and 62506308).
+
+\smallskip\noindent\textbf{Competing interests.} The authors declare no competing interests.
+
+\smallskip\noindent\textbf{AI use statement.} In preparing this manuscript, the authors used GPT-6.2 Astra to restructure and translate text and to write and organize code. They manually reviewed the AI-generated content and take full responsibility for the accuracy, completeness, and originality of the paper.

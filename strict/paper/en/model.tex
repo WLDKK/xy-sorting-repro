@@ -1,0 +1,36 @@
+\section{Problem and model}
+\subsection{Pair-sum comparisons and indexed output}
+\begin{definition}[Full-output $X+Y$ sorting]
+For two nondecreasing real arrays $X,Y$ of length $n$, list all $N=n^2$ pairs $(i,j)$, $0\le i,j<n$, in lexicographic order of $(X_i+Y_j,i,j)$.
+\end{definition}
+Write $S=|\{X_i+Y_j:0\le i,j<n\}|$. We call $(i,j)$ a cell and $X_i+Y_j$ its sum. The algorithm knows $n$. Its only access to the real inputs is a unit-cost Boolean query $\mathrm{Less}(i,j,k,\ell)$ asking whether
+\begin{equation}\label{en-eq:test}
+                         X_i+Y_j<X_k+Y_\ell.
+\end{equation}
+Two negative answers in opposite directions certify equality. Fixing $j=\ell=0$ compares $X_i$ and $X_k$, and fixing the row similarly compares entries of $Y$. Every input comparison, equality test, and sort by value below uses this interface.
+
+Translating all entries of $X$ by a common constant preserves every answer but translates every sum. We therefore report sums by their index pairs. If numerical triples are needed, one addition per output suffices after the order is known, at a further cost of $\Theta(N)$.
+
+The empty case returns an empty list, and a singleton returns $(0,0)$. Assume $n\ge2$. In asymptotic bounds $\log x=\max\{1,\log_2 x\}$. We fix the input and take all expectations over the algorithm's own independent fair bits.
+
+\subsection{Integer operations}
+Relative to the simplified real RAM of Gr{\o}nlund and Pettie~\cite{r11}, we further restrict access to real inputs to the test in~\eqref{en-eq:test}. Indices, pointers, and field elements use a word RAM with $\Theta(\log n)$-bit words wide enough to address the arrays. Memory access, addition, subtraction, shifts, bitwise operations, and comparisons have unit cost. The program is uniform. All preprocessing, memory accesses, random bits, and output writes count toward total time.
+
+For integer multiplication and division take the radix
+\[
+             \beta=2^{\max(1,\lfloor\log_2(n+2)/8\rfloor)}.
+\]
+Build one-digit products by repeated addition. For each positive one-digit divisor, scan the two-digit dividends in increasing order while maintaining quotient and remainder. The product, normalization-shift, and quotient tables together take $O(\beta^3)=o(N)$ time and space and are shared across subroutines.
+
+Normalize the divisor so its leading digit is at least $\beta/2$. Look up the quotient of the two leading digits of the partial dividend by the leading digit of the divisor and cap it at $\beta-1$. For this even radix, Knuth's estimate~\cite[Section~4.3.1, Theorem~B]{r12} requires at most two downward corrections per quotient digit. All integers used by the algorithm are polynomially bounded and have a constant number of digits. Multiplication and division with remainder thus take a constant number of word operations. Inversion modulo a prime $p=\Theta(n^2)$ takes $O(\log p)$ steps by the extended Euclidean algorithm. A constant number of stable distribution passes with radix $2^{\lceil\log_2 n\rceil}$ sorts polynomially bounded integer keys.
+
+\subsection{Uniform sampling from fair bits}
+We charge one unit for each independent fair bit. Sampling a cell, a member of an equality class, or a field element reduces to the following elementary procedure.
+
+\begin{lemma}[Uniform integer sampling]
+For $M\ge1$ stored in a constant number of words, a uniform element of $\{0,\ldots,M-1\}$ can be drawn in $O(\log M)$ expected bit and word operations and $O(1)$ space.
+\end{lemma}
+\begin{paperproof}
+Return zero for $M=1$. Otherwise generate an integer from $k=\lceil\log_2 M\rceil$ fresh bits. Accept it if it is below $M$ and repeat otherwise. Every possible output has equal probability in one trial. Since $M/2^k>1/2$, the expected number of trials is less than two. Each trial reuses the same registers.
+\end{paperproof}
+\FloatBarrier

@@ -1,0 +1,65 @@
+\heading{Support-sensitive $X+Y$ sorting using only\\[2pt] comparisons of pair sums}
+{Lidong Wang\qquad Lingfei Ren\qquad Yonghao Li\textsuperscript{*}}
+{School of Computing and Artificial Intelligence\\Southwestern University of Finance and Economics, Chengdu 611130, China}
+{\textsuperscript{*}Corresponding author}
+\begin{summarytext}
+Given two nondecreasing arrays of $n$ real numbers each, let $S$ be the number of distinct values among their $n^2$ pair sums. We give a Las Vegas algorithm that lists all original index pairs in order of their sums, breaking ties lexicographically. Its only queries compare two original pair sums. The algorithm takes $O(n^2+S\log n)$ expected time and $O(n^2)$ space. For any fixed $c>0$, interleaving a constant number of independent copies gives the same time bound with probability at least $1-n^{-c}$. This matches the cost of writing the output when $S=O(n^2/\log n)$. We sort the cells in randomly chosen rows and columns of the sum matrix and retain a forest of at most $2n$ equalities. We draw one further batch of $O(n)$ equal-sum pairs, group cells by finite-field kernel fingerprints, and verify the sums in each group. A weighted count of exceptional equalities and a rank bound from the forest show that the final sort has at most $S+O(n^{7/4})$ representatives in expectation. A separate deterministic algorithm merges adjacent blocks of rows in $\Theta(n^2)$ worst-case time when $S=O(n)$. This guarantee extends to arrays with $O(n/\log n)$ unknown outliers each if the remaining entries yield only $O(n)$ distinct sums. On a two-scale instance with 65,536 pairs, adding the forest to the same samples reduced the median number of representatives from 65,101 to 11,918. Reference code is available at \repo.
+\end{summarytext}
+\kwline{$X+Y$ sorting, small sumsets, pair-sum comparisons, balanced merging, finite-field kernel fingerprints, Las Vegas algorithms}
+
+\section{Introduction}
+Given two nondecreasing arrays $X$ and $Y$ of length $n$, form the matrix with entries $X_i+Y_j$. We want all $N=n^2$ index pairs in order of increasing sum, with ties broken by row and then by column. Merging the $n$ sorted rows with a heap takes $O(N\log n)$ time. If we knew in advance which entries were equal, we could sort just one representative per distinct sum and expand each class in index order. The challenge is to find enough equalities before sorting.
+
+Consider $X=Y=(0,1,3)$. The solid lines in Figure~\ref{en-fig:equalities} give $X_0+Y_1=X_1+Y_0$ and $X_1+Y_2=X_2+Y_1$. Adding the equations cancels $X_1$ and $Y_1$, leaving $X_0+Y_2=X_2+Y_0$. Thus two equalities in the middle row and column determine a tie between the opposite corners outside them.
+
+\begin{figure}[!htb]\centering
+\includegraphics[trim={0bp 2bp 30.4bp 2bp},clip,width=75.75mm]{fig/equalities.pdf}
+\caption{A new equality inferred from two known equalities.}
+\label{en-fig:equalities}
+\end{figure}
+\FloatBarrier
+
+\Needspace{9\baselineskip}
+\subsection{Related work}
+Fredman~\cite{r1} bounded the number of possible orders of the sums and showed that $O(N)$ comparisons suffice. Lambert~\cite{r2} gave an explicit algorithm attaining this comparison bound. Steiger and Streinu~\cite{r3} attained the same bound by divide and conquer in $O(N\log n)$ total time. Allowing comparisons between two differences of pair sums, Kane, Lovett, and Moran~\cite{r6} reduced the decision-tree depth to $O(n\log^2 n)$. Total time also accounts for choosing queries, accessing memory, and writing the output.
+
+Two recent works give $o(N\log n)$ total time on general inputs under different assumptions. On a real RAM with exact field operations, Turkcan~\cite{turkcan} uses the errors in previous rank predictions to guide subsequent searches and obtains a deterministic worst-case bound of $O(N\log n/\sqrt{\log\log n})$. Zamir~\cite{zamir} allows each side of a comparison to be a sum of a constant number of input entries, with repetitions. His Las Vegas algorithm takes $O(N\log\log n)$ time both in expectation and with high probability on a randomized word RAM. Section~7 of that work asks whether one can obtain $o(N\log n)$ time using only comparisons between elements of $X+Y$.
+
+The distinction already matters for $X=(0,1)$ and $Y=(0,b)$ with $b>1$. The pair sums are always ordered as $0<1<b<1+b$. The first two gaps, $1$ and $b-1$, occur in opposite orders for $b=3/2$ and $b=3$. Even the complete order of the original pair sums cannot distinguish these two gap orders.
+
+Another line of work computes the sumset itself. With real multiplication and division, Fischer~\cite{r7} computes the $S$ distinct sums in $\widetilde O(S)$ expected time. After sorting those values, one can match each row against the list with two pointers and bucket the original pairs by rank in $O(N+nS)$ additional time. The total expected time is $O(N)$ if $S=O(n)$. Deep and Koutris~\cite{deepKoutris25} study ranked enumeration, where a central measure is the delay between consecutive outputs of $X\times Y$ in sum order.
+
+The same matrix also arises in convolution and 3SUM. Bremner et al.~\cite{r8} relate antidiagonal minima and medians to min-plus and median-plus convolution. Chan and Lewenstein~\cite{r9} give a truly subquadratic min-plus convolution algorithm for nondecreasing integer sequences in $[0,O(n)]$. Chan~\cite{r10} improves the deterministic time bound for real 3SUM. Fischer, Jin, and Xu~\cite{fischerJinXu25} exploit the doubling constant $|A+A|/|A|$ of an integer set to count 3SUM solutions involving each element. Dinur and Golovnev~\cite{dinurGolovnev26} study time--space tradeoffs for 3SUM indexing.
+
+In preprocessed 3SUM, Fischer and Schmidt~\cite{fs} encode the input coordinates by a vector in the kernel of an equality matrix over a finite field. They first sort all pair sums and record $O(n^2)$ equations between consecutive equal entries. With high probability a uniform kernel vector preserves the entire equality pattern. Their solver samples a spanning subset of an explicit list of constraints. In our setting, building this list by sorting would already incur the cost we seek to avoid.
+
+\subsection{Approach and main results}
+For sorting, several groups may represent the same sum. It suffices that each group be internally homogeneous, since we can combine its representative with others of equal value in the final sort. Table~\ref{en-tab:1} compares time bounds. Both of our algorithms access real numbers only by comparing original pair sums.
+
+The deterministic algorithm merges adjacent row blocks along a balanced tree. It concatenates index lists on ties and emits the lists at the root. This takes $\Theta(N)$ worst-case time if $S=O(n)$ (Theorem~\ref{en-thm:row}). The same guarantee holds with $O(n/\log n)$ unknown outliers per array if the remaining submatrix has only $O(n)$ distinct sums (Corollary~\ref{en-cor:outlier}).
+
+Our randomized algorithm infers equalities throughout the matrix from a sample of rows and columns. Our earlier approach~\cite{original} repeatedly samples equal-sum pairs among the surviving representatives, for $O(N\log\log n+S\log n)$ expected time. A constant-factor reduction per round takes on the order of $\log\log n$ rounds to bring $N$ items down to $O(N/\log n)$, each requiring fresh searches and a new linear system. Here we sort the union of selected rows and columns and retain a forest of equations. One additional batch of $O(n)$ equal-sum pairs then brings the expected number of representatives down to at most $S+O(n^{7/4})$.
+
+\begin{table}[!htb]\centering
+\cnentablecaption{不同实数操作下的全输出排序时间界}{Time bounds for full-output sorting under different operations on real inputs}
+\label{en-tab:1}\papertabletype\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\paperdisplaywidth}{@{\hspace{4pt}\extracolsep{\fill}}llll@{\hspace{4pt}}}\toprule
+Method & Operations on input values & Time guarantee & Upper bound\\\midrule
+Heap merge & Pair-sum comparisons & Worst case & $O(N\log n)$\\
+Steiger and Streinu\upcite{r3} & Pair-sum comparisons & Worst case & $O(N\log n)$\\
+Turkcan\upcite{turkcan} & Field operations, comparisons & Worst case & $O(N\log n/\sqrt{\log\log n})$\\
+Zamir\upcite{zamir} & Sums of $O(1)$ entries & Expected, w.h.p. & $O(N\log\log n)$\\
+Balanced row merge & Pair-sum comparisons & Worst case & $O(N[1+\log_2(1+S/n)])$\\
+Forest and fingerprints & Pair-sum comparisons & Expected, w.h.p. & $O(N+S\log n)$\\
+\bottomrule\end{tabular*}
+\papertabnote{For the forest algorithm, the high-probability bound with arbitrary fixed exponent uses a constant number of independent copies. $N=n^2$ and $S=|X+Y|$.}
+\end{table}
+
+
+
+The key distinction is between counting equations and counting redundant entries. A sum of multiplicity $m$ gives $\binom m2$ nontrivial equalities but only $m-1$ redundant entries. We weight each equality by its sampling probability and use the components of the forest to bound the rank still to be learned. This gives $O(N+S\log n)$ expected time (Theorem~\ref{en-thm:main}). For each fixed $c>0$, interleaving a constant number of copies gives the same asymptotic bound with probability at least $1-n^{-c}$ (Corollary~\ref{en-cor:tail}). The bound matches the output cost for $S=O(N/\log n)$ and is $o(N\log n)$ for every family with $S=o(N)$.
+
+For example, with $S=\Theta(n^{3/2})$ the randomized algorithm takes $\Theta(N)$ expected time. Example~1 gives such a family on which balanced row merging takes $\Theta(N\log n)$ in either orientation. When $S=\Theta(N)$ our upper bound is still $O(N\log n)$.
+
+Section~2 specifies the model. Sections~3 and 4 give the algorithms and their analyses. Section~5 reports experiments, Section~6 discusses general inputs and derandomization, and Section~7 concludes.
+\FloatBarrier

@@ -1,0 +1,18 @@
+% !TeX program = xelatex
+% UTF-8. Compile with XeLaTeX twice or until references stabilize.
+\documentclass[11pt,a4paper]{article}
+\input{layout}
+\bothtrue\hypersetup{pdfsubject={English text followed by the Chinese original}}
+\begin{document}
+\zhfalse\startpart{en}
+\clearpage
+\zhtrue\startpart{zh}
+\clearpage
+\fancyhead[L]{\small\color{ink}\refname}
+\renewcommand{\refname}{References / 参考文献}
+\pdfbookmark[0]{References / 参考文献}{bibliography}
+\begingroup
+\linespread{1.04}\small
+\input{references}
+\endgroup
+\end{document}
