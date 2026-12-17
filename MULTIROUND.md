@@ -8,7 +8,7 @@ Reproducibility materials for *Full-output sorting of X+Y with small support in 
 
 | 入口 | 内容 |
 | --- | --- |
-| [随稿详细版](supplement/README.md) | 完整证明、稀疏核采样伪代码与表 6 的多种子扩展实验，可直接[阅读 PDF](supplement/full-version.pdf)。 |
+| [随稿详细版](supplement/README.md) | 完整证明、稀疏核采样伪代码与表 6 的多种子扩展实验，可直接[阅读 PDF](https://github.com/WLDKK/xy-sorting-repro/blob/v1.4.4/supplement/full-version.pdf)。 |
 | [实验源码](src/) 与 [运行入口](run.py) | 确定性与随机算法的实现，以及独立核对和计时程序。 |
 | [数据与统计](raw/) | 逐次原始记录、种子和汇总。[完整 CSV](raw/extended_summary.csv) 由 [20 种子逐次日志](raw/extended_native.jsonl) 生成。 |
 | [论文图形](figures/) | 图 2 和图 3 的矢量 PDF。 |

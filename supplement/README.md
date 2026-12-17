@@ -1,6 +1,6 @@
 # 投稿论文详细版
 
-[《比较加法模型下小和集 X+Y 的全输出排序算法详细版》PDF](full-version.pdf) 是投稿版的随稿补充材料。详细版第 4、5 节对应投稿版第 3、4 节，第 6 节对应投稿版的实验部分。
+[《比较加法模型下小和集 X+Y 的全输出排序算法详细版》PDF](https://github.com/WLDKK/xy-sorting-repro/blob/v1.4.4/supplement/full-version.pdf) 是投稿版的随稿补充材料。详细版第 4、5 节对应投稿版第 3、4 节，第 6 节对应投稿版的实验部分。
 
 | 查阅内容 | 详细版位置 | 对应实验材料 |
 | --- | --- | --- |
@@ -13,4 +13,4 @@
 
 在仓库根目录运行 `python run.py --tables-only`，即可由归档日志生成 `results/tables_from_archive/extended_summary.csv` 与 `table6-rows.tex`。该命令同时核对仓库内的静态 CSV。另行执行 `python run.py --extended` 可重测独立进程实验。
 
-[English: extended manuscript (PDF)](full-version.pdf). Section 5 contains the complete analysis of the randomized algorithm. Section 6.5 reports the 20-seed experiment. The [run log](../raw/extended_native.jsonl) and [summary](../raw/extended_summary.csv) accompany Table 6.
+[English: extended manuscript (PDF)](https://github.com/WLDKK/xy-sorting-repro/blob/v1.4.4/supplement/full-version.pdf). Section 5 contains the complete analysis of the randomized algorithm. Section 6.5 reports the 20-seed experiment. The [run log](../raw/extended_native.jsonl) and [summary](../raw/extended_summary.csv) accompany Table 6.
